@@ -19,6 +19,7 @@ import {
   Play,
   Github,
 } from "lucide-react";
+import type React from "react";
 
 function Container({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-7xl px-6">{children}</div>;
@@ -27,11 +28,23 @@ function Container({ children }: { children: React.ReactNode }) {
 export function Landing() {
   const { result, status, error, runDemo, retry } = useAnalysis();
   const [showSchemaDrawer, setShowSchemaDrawer] = useState(false);
+  const [activeTab, setActiveTab] = useState<"graph" | "list">("graph");
   const uploadRef = useRef<HTMLDivElement>(null);
 
   const scrollToUpload = () => {
     uploadRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     uploadRef.current?.querySelector("input")?.focus();
+  };
+
+  const handleTabKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setActiveTab("list");
+    }
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setActiveTab("graph");
+    }
   };
 
   return (
@@ -79,41 +92,69 @@ export function Landing() {
               </div>
 
               {/* Glass cards and annotation */}
-              <div className="relative mt-20 h-32">
-                {/* Card 1 - tilted -4deg */}
+              <div
+                className="relative mt-20 hidden md:block"
+                style={{ height: "280px" }}
+              >
+                {/* Card 1 - bottom-left, tilted -4deg */}
                 <div
-                  className="absolute left-0 top-8 hairline rounded-lg bg-glass p-3 w-60 border backdrop-blur-sm"
+                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm"
                   style={{
                     transform: "rotate(-4deg)",
+                    left: "0",
+                    bottom: "0",
                     fontSize: "clamp(12px, 1vw, 14px)",
                   }}
                 >
                   <div className="font-mono text-xs text-text-dim">
-                    001 / PORT SCAN*
+                    PORT SCAN*
                   </div>
                   <div className="font-mono text-text mt-1">
                     10 suspicious IPs
                   </div>
                 </div>
 
-                {/* Card 2 - tilted +3deg */}
+                {/* Card 2 - right at ~45% height, tilted +3deg */}
                 <div
-                  className="absolute right-0 top-0 hairline rounded-lg bg-glass p-3 w-60 border backdrop-blur-sm"
+                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm"
                   style={{
                     transform: "rotate(3deg)",
+                    right: "0",
+                    top: "45%",
                     fontSize: "clamp(12px, 1vw, 14px)",
                   }}
                 >
                   <div className="font-mono text-xs text-text-dim">
-                    002 / BRUTE FORCE*
+                    BRUTE FORCE*
                   </div>
                   <div className="font-mono text-text mt-1">
                     847 failed attempts
                   </div>
                 </div>
 
+                {/* Card 3 - centre-right lower, tilted +2deg */}
+                <div
+                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm"
+                  style={{
+                    transform: "rotate(2deg)",
+                    right: "80px",
+                    bottom: "30px",
+                    fontSize: "clamp(12px, 1vw, 14px)",
+                  }}
+                >
+                  <div className="font-mono text-xs text-text-dim">
+                    DATA EXFILTRATION*
+                  </div>
+                  <div className="font-mono text-text mt-1">
+                    8.7 GB left the network
+                  </div>
+                </div>
+
                 {/* Annotation with leader line */}
-                <div className="absolute left-1/2 top-1/3 -translate-x-1/2 pointer-events-none">
+                <div
+                  className="absolute pointer-events-none"
+                  style={{ left: "140px", top: "80px" }}
+                >
                   <svg
                     className="absolute w-24 h-16 -left-12 -top-8"
                     viewBox="0 0 96 64"
@@ -132,6 +173,28 @@ export function Landing() {
                     10.0.0.5 · PORT_SCAN* · 412/100
                   </div>
                 </div>
+              </div>
+
+              {/* Mobile stacked cards <768px */}
+              <div className="md:hidden mt-20 space-y-4">
+                {[
+                  { label: "PORT SCAN*", value: "10 suspicious IPs" },
+                  { label: "BRUTE FORCE*", value: "847 failed attempts" },
+                  {
+                    label: "DATA EXFILTRATION*",
+                    value: "8.7 GB left the network",
+                  },
+                ].map((card, i) => (
+                  <div
+                    key={i}
+                    className="w-full hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm"
+                  >
+                    <div className="font-mono text-xs text-text-dim">
+                      {card.label}
+                    </div>
+                    <div className="font-mono text-text mt-1">{card.value}</div>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -302,7 +365,7 @@ export function Landing() {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
                 {[
                   {
                     number: "01",
@@ -322,7 +385,7 @@ export function Landing() {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="hairline rounded-sm border bg-glass p-6 hover:border-accent/20 transition-all flex flex-col"
+                    className="hairline rounded-sm border bg-glass p-5 hover:border-accent/20 transition-all flex flex-col"
                   >
                     <div className="flex items-center gap-2 mb-4">
                       <span className="font-mono text-sm font-medium text-text">
@@ -332,7 +395,7 @@ export function Landing() {
                     </div>
 
                     {/* SVG illustrations */}
-                    <div className="mb-4 h-32 w-full flex items-center justify-center">
+                    <div className="mb-4 h-[88px] w-full flex items-center justify-center">
                       {item.number === "01" && (
                         <svg
                           viewBox="0 0 120 120"
@@ -561,9 +624,7 @@ export function Landing() {
                     >
                       {item.title}
                     </h3>
-                    <p className="text-sm text-text-dim mt-3 flex-1">
-                      {item.desc}
-                    </p>
+                    <p className="text-sm text-text-dim mt-2">{item.desc}</p>
                   </div>
                 ))}
               </div>
@@ -590,7 +651,7 @@ export function Landing() {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="grid sm:grid-cols-2 gap-0 auto-rows-min">
+              <div className="grid sm:grid-cols-2 gap-px bg-hairline rounded-sm overflow-hidden border border-hairline">
                 {[
                   {
                     icon: Radar,
@@ -629,12 +690,7 @@ export function Landing() {
                     tag: "OUTPUT · REPORT",
                   },
                 ].map((item, i) => (
-                  <div
-                    key={i}
-                    className={`group flex flex-col gap-3 p-6 min-h-[112px] border-hairline ${
-                      i % 2 === 0 && i < 4 ? "border-r" : ""
-                    } ${i < 4 ? "border-b" : ""}`}
-                  >
+                  <div key={i} className="group flex flex-col gap-3 p-6 bg-bg">
                     <div className="flex items-start gap-4">
                       <div className="hairline rounded-sm border bg-transparent p-2 flex-shrink-0 group-hover:border-accent transition-colors">
                         <item.icon size={20} className="text-accent" />
@@ -690,20 +746,50 @@ export function Landing() {
               <div
                 className="hairline rounded-sm border bg-glass backdrop-blur-sm overflow-hidden flex flex-col"
                 style={{ minHeight: "440px" }}
-                aria-hidden="true"
               >
                 {/* TOP BAR */}
                 <div className="flex items-center justify-between px-4 h-10 border-b border-hairline flex-shrink-0">
                   <span className="font-mono text-xs uppercase tracking-widest text-text-dim">
                     INVESTIGATION · PORT_SCAN*
                   </span>
-                  <div className="flex items-center gap-3">
-                    <div className="w-px h-5 bg-hairline" />
-                    <button className="font-mono text-xs text-text hover:text-text transition-colors">
+                  <div
+                    role="tablist"
+                    aria-label="Investigation view"
+                    className="flex items-center gap-1"
+                  >
+                    <button
+                      role="tab"
+                      id="tab-graph"
+                      aria-selected={activeTab === "graph"}
+                      aria-controls="tabpanel-graph"
+                      tabIndex={activeTab === "graph" ? 0 : -1}
+                      onClick={() => setActiveTab("graph")}
+                      onKeyDown={handleTabKeyDown}
+                      className={`font-mono text-xs px-1 pb-0.5 transition-colors ${
+                        activeTab === "graph"
+                          ? "text-text border-b-[1px] border-accent"
+                          : "text-text-dim hover:text-text"
+                      }`}
+                    >
                       Graph
                     </button>
-                    <span className="text-text-dim">|</span>
-                    <button className="font-mono text-xs text-text-dim hover:text-text transition-colors">
+                    <span className="text-text-dim" aria-hidden="true">
+                      |
+                    </span>
+                    <button
+                      role="tab"
+                      id="tab-list"
+                      aria-selected={activeTab === "list"}
+                      aria-controls="tabpanel-list"
+                      tabIndex={activeTab === "list" ? 0 : -1}
+                      onClick={() => setActiveTab("list")}
+                      onKeyDown={handleTabKeyDown}
+                      className={`font-mono text-xs px-1 pb-0.5 transition-colors ${
+                        activeTab === "list"
+                          ? "text-text border-b-[1px] border-accent"
+                          : "text-text-dim hover:text-text"
+                      }`}
+                    >
                       List
                     </button>
                   </div>
@@ -712,11 +798,30 @@ export function Landing() {
                 {/* MAIN AREA */}
                 <div className="flex-1 flex flex-col md:flex-row gap-0 overflow-hidden">
                   {/* GRAPH AREA */}
-                  <div className="flex-1 md:w-[62%] relative p-4 flex items-center justify-center">
+                  <div
+                    id="tabpanel-graph"
+                    aria-labelledby="tab-graph"
+                    role="tabpanel"
+                    aria-label="Preview of the investigation graph"
+                    className={`flex-1 md:w-[62%] relative p-4 flex items-center justify-center transition-opacity duration-200 ${
+                      activeTab === "graph"
+                        ? "opacity-100"
+                        : "opacity-0 pointer-events-none"
+                    }`}
+                  >
+                    {/* Legend */}
+                    <div
+                      className="absolute top-3 left-3 font-mono text-text-dim pointer-events-none"
+                      style={{ fontSize: "10px", letterSpacing: "0.08em" }}
+                    >
+                      ○ normal ◉ flagged
+                    </div>
+
                     <svg
                       viewBox="0 0 320 220"
                       className="w-full h-full"
                       xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden="true"
                     >
                       {/* Concentric radar rings */}
                       <circle
@@ -947,40 +1052,136 @@ export function Landing() {
                         fill="currentColor"
                         className="text-accent"
                       />
-
-                      {/* Legend */}
-                      <text
-                        x="20"
-                        y="210"
-                        className="font-mono text-xs fill-text-dim"
-                        fontSize="11"
-                      >
-                        ○ normal ◉ flagged
-                      </text>
                     </svg>
 
-                    {/* HTML Annotation overlay */}
-                    <div className="absolute bottom-6 right-6 flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0 mt-1" />
-                      <div className="relative">
-                        <svg
-                          className="absolute -left-10 -top-2 w-10 h-4 overflow-visible"
-                          viewBox="0 0 40 16"
-                        >
-                          <line
-                            x1="40"
-                            y1="8"
-                            x2="4"
-                            y2="8"
-                            stroke="currentColor"
-                            strokeWidth="0.5"
-                            className="text-hairline"
-                          />
-                        </svg>
-                        <span className="font-mono text-xs text-text-dim whitespace-nowrap">
-                          10.0.0.5 · PORT_SCAN* · 412/100
-                        </span>
-                      </div>
+                    {/* Annotation anchored to flagged node */}
+                    <div
+                      className="absolute pointer-events-none"
+                      style={{
+                        left: "50%",
+                        top: "50%",
+                        transform: "translate(-50%, -50%)",
+                      }}
+                    >
+                      {/* Orange dot at the node */}
+                      <div
+                        className="absolute w-2 h-2 rounded-full bg-accent"
+                        style={{ left: "-4px", top: "-4px" }}
+                      />
+
+                      {/* Leader line going up-right */}
+                      <svg
+                        width="48"
+                        height="48"
+                        viewBox="0 0 48 48"
+                        style={{
+                          position: "absolute",
+                          left: "-24px",
+                          top: "-24px",
+                        }}
+                        aria-hidden="true"
+                      >
+                        <line
+                          x1="0"
+                          y1="24"
+                          x2="48"
+                          y2="0"
+                          stroke="currentColor"
+                          strokeWidth="0.5"
+                          className="text-hairline"
+                        />
+                      </svg>
+
+                      {/* Caption at leader end */}
+                      <span
+                        className="absolute font-mono text-[11px] text-text-dim whitespace-nowrap"
+                        style={{ left: "32px", top: "-18px" }}
+                      >
+                        10.0.0.5 · PORT_SCAN* · 412/100
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* LIST AREA */}
+                  <div
+                    id="tabpanel-list"
+                    aria-labelledby="tab-list"
+                    role="tabpanel"
+                    className={`flex-1 md:w-[62%] relative p-4 flex flex-col transition-opacity duration-200 ${
+                      activeTab === "list"
+                        ? "opacity-100"
+                        : "opacity-0 pointer-events-none"
+                    }`}
+                  >
+                    <table className="w-full text-sm border-collapse">
+                      <thead>
+                        <tr className="border-b border-hairline">
+                          <th className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-dim text-left p-2">
+                            Severity
+                          </th>
+                          <th className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-dim text-left p-2">
+                            Rule
+                          </th>
+                          <th className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-dim text-left p-2">
+                            IP
+                          </th>
+                          <th className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-dim text-left p-2">
+                            Observed / Limit
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {/* Row 1: HIGH – highlighted */}
+                        <tr className="border-b border-hairline bg-glass/50 border-l-2 border-l-accent">
+                          <td className="p-2 font-mono text-xs">
+                            <SeverityBadge severity="high" />
+                          </td>
+                          <td className="p-2 font-mono text-xs text-text">
+                            Possible port scan
+                          </td>
+                          <td className="p-2 font-mono text-xs text-text">
+                            10.0.0.5
+                          </td>
+                          <td className="p-2 font-mono text-xs text-text">
+                            412 / 100
+                          </td>
+                        </tr>
+                        {/* Row 2: MED */}
+                        <tr className="border-b border-hairline">
+                          <td className="p-2 font-mono text-xs">
+                            <SeverityBadge severity="medium" />
+                          </td>
+                          <td className="p-2 font-mono text-xs text-text">
+                            Connection burst
+                          </td>
+                          <td className="p-2 font-mono text-xs text-text">
+                            10.0.0.9
+                          </td>
+                          <td className="p-2 font-mono text-xs text-text">
+                            86 / 60
+                          </td>
+                        </tr>
+                        {/* Row 3: LOW */}
+                        <tr className="border-b border-hairline">
+                          <td className="p-2 font-mono text-xs">
+                            <SeverityBadge severity="low" />
+                          </td>
+                          <td className="p-2 font-mono text-xs text-text">
+                            Unusual hour access
+                          </td>
+                          <td className="p-2 font-mono text-xs text-text">
+                            10.0.0.14
+                          </td>
+                          <td className="p-2 font-mono text-xs text-text">
+                            3 / 2
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+
+                    {/* Note below table */}
+                    <div className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim">
+                      SAME FINDINGS, LIST VIEW*
                     </div>
                   </div>
 
@@ -1059,8 +1260,9 @@ export function Landing() {
                 {/* REPLAY BAR */}
                 <div className="flex items-center gap-3 px-4 h-14 border-t border-hairline flex-shrink-0 bg-glass/50">
                   <button
-                    aria-label="Play preview"
-                    className="text-text-dim hover:text-text transition-colors"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="text-text-dim hover:text-text transition-colors pointer-events-none"
                   >
                     <Play size={14} />
                   </button>
@@ -1129,44 +1331,51 @@ export function Landing() {
         </Container>
       </section>
 
-      {/* Why */}
+      {/* Built for Deeper Investigations */}
       <section className="border-t border-hairline bg-bg py-20 md:py-28">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12">
-            <div className="lg:col-span-5">
-              <h2
-                className="font-display text-text-ghost"
-                style={{
-                  fontSize: "clamp(36px, 4.5vw, 64px)",
-                  lineHeight: "1.05",
-                }}
-              >
-                Built for deeper investigations.
-              </h2>
-            </div>
+          <div className="text-center">
+            <h2
+              className="font-display text-text-ghost mx-auto"
+              style={{
+                fontSize: "clamp(36px, 4.5vw, 64px)",
+                lineHeight: "1.05",
+                maxWidth: "18ch",
+              }}
+            >
+              Built for deeper investigations.
+            </h2>
+          </div>
 
-            <div className="lg:col-span-7">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {[
-                  { title: "Fast analysis", desc: "Results in seconds" },
-                  {
-                    title: "Clear evidence",
-                    desc: "Every finding shows why it was flagged",
-                  },
-                  { title: "For researchers", desc: "Admins and builders" },
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    className={`${i > 0 ? "md:border-l md:border-hairline md:pl-8" : ""}`}
-                  >
-                    <p className="font-mono text-sm font-medium text-text">
-                      {item.title}
-                    </p>
-                    <p className="text-sm text-text-dim mt-1">{item.desc}</p>
-                  </div>
-                ))}
+          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-px bg-hairline rounded-sm overflow-hidden border border-hairline max-w-[900px] mx-auto">
+            {[
+              {
+                icon: Activity,
+                title: "Fast analysis",
+                desc: "Results in seconds",
+              },
+              {
+                icon: FileText,
+                title: "Clear evidence",
+                desc: "Every finding shows why it was flagged",
+              },
+              {
+                icon: Radar,
+                title: "For researchers",
+                desc: "Admins and builders",
+              },
+            ].map((item, i) => (
+              <div
+                key={i}
+                className="bg-bg p-6 flex flex-col items-center text-center"
+              >
+                <item.icon size={20} className="text-accent" />
+                <p className="font-mono text-sm font-medium text-text mt-3">
+                  {item.title}
+                </p>
+                <p className="text-sm text-text-dim mt-1">{item.desc}</p>
               </div>
-            </div>
+            ))}
           </div>
         </Container>
       </section>
