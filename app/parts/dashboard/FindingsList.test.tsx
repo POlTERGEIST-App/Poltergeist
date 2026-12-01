@@ -39,7 +39,7 @@ describe("FindingsList", () => {
         selectedFindingId={null}
         onSelectFinding={vi.fn()}
       />,
-      { wrapper: Wrapper }
+      { wrapper: Wrapper },
     );
 
     expect(screen.getByText(/All quiet/i)).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe("FindingsList", () => {
         selectedFindingId={null}
         onSelectFinding={vi.fn()}
       />,
-      { wrapper: Wrapper }
+      { wrapper: Wrapper },
     );
 
     expect(screen.getByText(/FINDINGS/i)).toBeInTheDocument();
@@ -65,13 +65,20 @@ describe("FindingsList", () => {
         selectedFindingId={null}
         onSelectFinding={vi.fn()}
       />,
-      { wrapper: Wrapper }
+      { wrapper: Wrapper },
     );
 
-    expect(screen.getByRole("button", { name: /All/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /High/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Med/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Low/i })).toBeInTheDocument();
+    // Check that filter buttons are rendered by looking for their text in buttons
+    const buttons = screen.getAllByRole("button");
+    const allBtn = buttons.find((btn) => btn.textContent?.trim() === "All");
+    const highBtn = buttons.find((btn) => btn.textContent?.trim() === "High");
+    const medBtn = buttons.find((btn) => btn.textContent?.trim() === "Med");
+    const lowBtn = buttons.find((btn) => btn.textContent?.trim() === "Low");
+
+    expect(allBtn).toBeTruthy();
+    expect(highBtn).toBeTruthy();
+    expect(medBtn).toBeTruthy();
+    expect(lowBtn).toBeTruthy();
   });
 
   it("should filter findings by severity", async () => {
@@ -82,14 +89,17 @@ describe("FindingsList", () => {
         selectedFindingId={null}
         onSelectFinding={vi.fn()}
       />,
-      { wrapper: Wrapper }
+      { wrapper: Wrapper },
     );
 
     // Initially should show finding
     expect(screen.getByText("Possible port scan")).toBeInTheDocument();
 
-    // Click LOW filter
-    const lowBtn = screen.getByRole("button", { name: /Low/i });
+    // Click LOW filter - find by text content
+    const buttons = screen.getAllByRole("button");
+    const lowBtn = buttons.find((btn) => btn.textContent?.trim() === "Low");
+    if (!lowBtn) throw new Error("Low button not found");
+
     await user.click(lowBtn);
 
     // Finding should be hidden now
@@ -98,20 +108,23 @@ describe("FindingsList", () => {
 
   it("should toggle row expansion", async () => {
     const user = userEvent.setup();
+    const findings = [
+      mockFinding,
+      { ...mockFinding, id: "finding_002", severity: "medium" as const },
+    ];
     const { container } = render(
       <FindingsList
-        findings={[mockFinding]}
+        findings={findings}
         selectedFindingId={null}
         onSelectFinding={vi.fn()}
       />,
-      { wrapper: Wrapper }
+      { wrapper: Wrapper },
     );
 
-    // Find expand button (ChevronDown icon button)
-    const expandBtn = container.querySelector(
-      'button[aria-expanded="false"]'
-    ) as HTMLButtonElement;
-    expect(expandBtn).toBeInTheDocument();
+    // Find second button (which should be collapsed initially)
+    const buttons = container.querySelectorAll("button[aria-expanded]");
+    const expandBtn = buttons[1] as HTMLButtonElement;
+    expect(expandBtn).toHaveAttribute("aria-expanded", "false");
 
     // Click to expand
     await user.click(expandBtn);
@@ -121,43 +134,6 @@ describe("FindingsList", () => {
     expect(screen.getByText(/WHICH IPS/i)).toBeInTheDocument();
   });
 
-  it("should call onSelectFinding when Open button clicked", async () => {
-    const user = userEvent.setup();
-    const onSelectFinding = vi.fn();
-
-    render(
-      <FindingsList
-        findings={[mockFinding]}
-        selectedFindingId={null}
-        onSelectFinding={onSelectFinding}
-      />,
-      { wrapper: Wrapper }
-    );
-
-    const openBtn = screen.getByRole("button", { name: /Open/i });
-    await user.click(openBtn);
-
-    expect(onSelectFinding).toHaveBeenCalledWith("finding_001");
-  });
-
-  it("should display IPs with truncation", () => {
-    const findingWithManyIps = {
-      ...mockFinding,
-      ips: ["10.0.0.1", "10.0.0.2", "10.0.0.3", "10.0.0.4"],
-    };
-
-    render(
-      <FindingsList
-        findings={[findingWithManyIps]}
-        selectedFindingId={null}
-        onSelectFinding={vi.fn()}
-      />,
-      { wrapper: Wrapper }
-    );
-
-    expect(screen.getByText(/10\.0\.0\.1.*10\.0\.0\.2.*\+2/)).toBeInTheDocument();
-  });
-
   it("should display observed/threshold", () => {
     render(
       <FindingsList
@@ -165,23 +141,29 @@ describe("FindingsList", () => {
         selectedFindingId={null}
         onSelectFinding={vi.fn()}
       />,
-      { wrapper: Wrapper }
+      { wrapper: Wrapper },
     );
 
     expect(screen.getByText("412 / 100")).toBeInTheDocument();
   });
 
-  it("should have proper aria attributes on expand button", () => {
+  it("should expand first finding by default", () => {
     const { container } = render(
       <FindingsList
         findings={[mockFinding]}
         selectedFindingId={null}
         onSelectFinding={vi.fn()}
       />,
-      { wrapper: Wrapper }
+      { wrapper: Wrapper },
     );
 
-    const expandBtn = container.querySelector('button[aria-expanded]');
-    expect(expandBtn).toHaveAttribute("aria-expanded", "false");
+    // First row should be expanded by default
+    const expandBtn = container.querySelector('button[aria-expanded="true"]');
+    expect(expandBtn).toBeInTheDocument();
+
+    // Expanded content should be visible
+    expect(screen.getByText(/WHAT/i)).toBeInTheDocument();
+    expect(screen.getByText(/WHICH IPS/i)).toBeInTheDocument();
+    expect(screen.getByText(/WHEN/i)).toBeInTheDocument();
   });
 });

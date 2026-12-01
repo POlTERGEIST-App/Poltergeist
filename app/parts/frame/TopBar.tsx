@@ -1,52 +1,54 @@
-import { Link, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Wordmark } from "./Wordmark";
 
 export function TopBar() {
-  const location = useLocation();
-
-  const isActive = (path: string) => location.pathname === path;
-
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-bg">
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
         {/* Wordmark */}
         <div className="flex-shrink-0">
-          <Wordmark />
+          <Wordmark asLink={true} />
         </div>
 
         {/* Center nav */}
         <nav className="flex-1 flex items-center justify-center gap-8">
-          <Link
+          <NavLink
             to="/dashboard"
-            className={`text-sm transition-colors ${
-              isActive("/dashboard")
-                ? "text-text border-b border-accent"
-                : "text-text-dim hover:text-text"
-            }`}
+            className={({ isActive }) =>
+              `text-sm transition-colors ${
+                isActive
+                  ? "text-text border-b border-accent"
+                  : "text-text-dim hover:text-text"
+              }`
+            }
           >
             Workspace
-          </Link>
-          <Link
+          </NavLink>
+          <NavLink
             to="/investigate"
-            className={`text-sm transition-colors ${
-              isActive("/investigate")
-                ? "text-text border-b border-accent"
-                : "text-text-dim hover:text-text"
-            }`}
+            className={({ isActive }) =>
+              `text-sm transition-colors ${
+                isActive
+                  ? "text-text border-b border-accent"
+                  : "text-text-dim hover:text-text"
+              }`
+            }
           >
             Investigation
-          </Link>
-          <Link
+          </NavLink>
+          <NavLink
             to="/report"
-            className={`text-sm transition-colors ${
-              isActive("/report")
-                ? "text-text border-b border-accent"
-                : "text-text-dim hover:text-text"
-            }`}
+            className={({ isActive }) =>
+              `text-sm transition-colors ${
+                isActive
+                  ? "text-text border-b border-accent"
+                  : "text-text-dim hover:text-text"
+              }`
+            }
           >
             Report
-          </Link>
+          </NavLink>
         </nav>
 
         {/* Summon demo button */}

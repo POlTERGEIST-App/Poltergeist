@@ -108,7 +108,7 @@ export function SummoningOverlay() {
         <button
           onClick={cancel}
           aria-label="Cancel analysis"
-          className="mt-4 rounded-lg p-2 transition-colors hover:bg-glass focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="mt-4 rounded-lg p-2 transition-colors hover:bg-glass"
         >
           <X size={16} className="text-text-dim" />
         </button>

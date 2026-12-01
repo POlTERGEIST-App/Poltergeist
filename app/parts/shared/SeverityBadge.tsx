@@ -1,28 +1,75 @@
-import { Severity } from '@/contract'
+import { Severity } from "@/contract";
 
 interface SeverityBadgeProps {
-  severity: Severity
+  severity: Severity;
+  size?: number; // default 24
 }
 
-export function SeverityBadge({ severity }: SeverityBadgeProps) {
-  const fillClass =
-    severity === 'high'
-      ? 'fill-accent'
-      : severity === 'medium'
-        ? 'fill-none stroke-accent'
-        : 'fill-none stroke-accent'
+export function SeverityBadge({ severity, size = 24 }: SeverityBadgeProps) {
+  const radius = size / 2;
+  const cx = size / 2;
+  const cy = size / 2;
+  const ringRadius = radius - 3;
 
-  const opacity =
-    severity === 'high' ? 'opacity-100' : severity === 'medium' ? 'opacity-50' : 'opacity-100'
-
-  return (
-    <div className="flex items-center gap-2">
-      <svg width="12" height="12" viewBox="0 0 12 12" className={`${fillClass} ${opacity} stroke-1`}>
-        <circle cx="6" cy="6" r="5" />
+  if (severity === "high") {
+    // HIGH: filled orange disc
+    return (
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <circle
+          cx={cx}
+          cy={cy}
+          r={ringRadius}
+          fill="var(--accent)"
+          aria-hidden="true"
+        />
       </svg>
-      <span className="font-mono text-xs font-medium uppercase tracking-widest text-text-dim">
-        {severity === 'high' ? 'HIGH' : severity === 'medium' ? 'MED' : 'LOW'}
-      </span>
-    </div>
-  )
+    );
+  }
+
+  if (severity === "medium") {
+    // MED: half-filled disc (left half filled)
+    return (
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <defs>
+          <mask id={`half-mask-${severity}`}>
+            <rect x="0" y="0" width={cx} height={size} fill="white" />
+          </mask>
+        </defs>
+        {/* Outline ring */}
+        <circle
+          cx={cx}
+          cy={cy}
+          r={ringRadius}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        />
+        {/* Left half fill */}
+        <circle
+          cx={cx}
+          cy={cy}
+          r={ringRadius}
+          fill="var(--accent)"
+          mask={`url(#half-mask-${severity})`}
+          aria-hidden="true"
+        />
+      </svg>
+    );
+  }
+
+  // LOW: hollow ring
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <circle
+        cx={cx}
+        cy={cy}
+        r={ringRadius}
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      />
+    </svg>
+  );
 }

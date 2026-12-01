@@ -14,6 +14,7 @@ import {
   Finding,
 } from "@/contract";
 import { analyzeFile, loadDemo } from "@/bridge/client";
+import { parseAnalysisResult } from "@/bridge/guards";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
@@ -53,7 +54,22 @@ interface AnalysisProviderProps {
 
 export function AnalysisProvider({ children }: AnalysisProviderProps) {
   const [status, setStatus] = useState<Status>("idle");
-  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [result, setResult] = useState<AnalysisResult | null>(() => {
+    // On init, attempt to restore last result from sessionStorage
+    if (typeof window === "undefined") return null;
+    try {
+      const stored = sessionStorage.getItem("poltergeist:last-result");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        const validated = parseAnalysisResult(parsed);
+        // If validation passes, restore it
+        return validated;
+      }
+    } catch {
+      // Silently ignore invalid/missing data
+    }
+    return null;
+  });
   const [error, setError] = useState<ApiError | null>(null);
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>(
     null,
@@ -90,6 +106,16 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
 
         setResult(res);
         setStatus("ready");
+
+        // Save to sessionStorage for page refresh resilience
+        try {
+          sessionStorage.setItem(
+            "poltergeist:last-result",
+            JSON.stringify(res),
+          );
+        } catch {
+          // Silently ignore if sessionStorage is full or unavailable
+        }
 
         // Default to highest-severity finding
         if (res.findings.length > 0) {

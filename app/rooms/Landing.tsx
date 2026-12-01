@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAnalysis } from "@/hooks/useAnalysis";
 import { scrollToId } from "@/hooks/useSmoothScroll";
 import { HeroVisual } from "@/parts/frame/HeroVisual";
@@ -30,6 +31,7 @@ function Container({ children }: { children: React.ReactNode }) {
 
 export function Landing() {
   const { result, status, error, runDemo, retry } = useAnalysis();
+  const navigate = useNavigate();
   const [showSchemaDrawer, setShowSchemaDrawer] = useState(false);
   const [activeTab, setActiveTab] = useState<"graph" | "list">("graph");
   const uploadRef = useRef<HTMLDivElement>(null);
@@ -388,13 +390,13 @@ export function Landing() {
                 <div>✓ Analysis loaded: {result.scenario}</div>
                 <div className="ml-auto flex gap-2">
                   <button
-                    onClick={() => (window.location.href = "/dashboard")}
+                    onClick={() => navigate("/dashboard")}
                     className="text-accent hover:underline"
                   >
                     Open dashboard →
                   </button>
                   <button
-                    onClick={() => (window.location.href = "/")}
+                    onClick={() => navigate("/")}
                     className="text-text-dim hover:text-text"
                   >
                     Start over
@@ -1511,7 +1513,7 @@ export function Landing() {
       <footer className="border-t border-hairline bg-bg px-6 pt-12 pb-8">
         <Container>
           <div className="flex items-center justify-between gap-4 mb-8">
-            <Wordmark />
+            <Wordmark asLink={true} />
             <div className="flex gap-6 text-sm text-text-dim">
               <a href="#" className="hover:text-text">
                 Docs
@@ -1531,7 +1533,7 @@ export function Landing() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Poltergeist on GitHub (opens in a new tab)"
-              className="text-text-dim hover:text-accent transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded"
+              className="text-text-dim hover:text-accent transition-colors"
             >
               <Github size={20} />
             </a>

@@ -10,12 +10,14 @@ import {
   Tooltip,
   ResponsiveContainer,
   ComposedChart,
+  ReferenceArea,
 } from "recharts";
 import { ActivityBucket } from "@/contract";
+import { formatClock } from "@/format";
 
 interface ActivityChartProps {
   data: ActivityBucket[];
-  selectedTimeRange?: [number, number];
+  selectedTimeRange?: [string, string]; // ISO strings
 }
 
 export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
@@ -27,7 +29,7 @@ export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
     }));
   }, [data]);
 
-  // Find peak value
+  // Find peak value for scaling
   const peakValue = useMemo(() => {
     return Math.max(...chartData.map((d) => d.normal + d.flagged), 1);
   }, [chartData]);
@@ -38,21 +40,29 @@ export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
     const maxBucket = chartData.reduce((prev, curr) =>
       curr.normal + curr.flagged > prev.normal + prev.flagged ? curr : prev,
     );
-    return `Peak activity ${(maxBucket.normal + maxBucket.flagged).toLocaleString()} events at ${maxBucket.t}`;
+    const flaggedPeak = maxBucket.flagged;
+    const time = formatClock(maxBucket.t);
+    return `Flagged activity peaks at ${time} UTC with ${flaggedPeak} events per minute`;
   }, [chartData]);
 
   // SVG pattern for dotted fill on flagged series
   const dottedPatternId = "dottedFill";
 
+  // Parse selected time range if provided
+  const selectedStart = useMemo(() => {
+    if (!selectedTimeRange) return null;
+    return new Date(selectedTimeRange[0]).getTime();
+  }, [selectedTimeRange]);
+
+  const selectedEnd = useMemo(() => {
+    if (!selectedTimeRange) return null;
+    return new Date(selectedTimeRange[1]).getTime();
+  }, [selectedTimeRange]);
+
   return (
-    <div className="flex flex-col gap-6">
-      {/* Chart container with min height */}
-      <div
-        className="relative"
-        style={{
-          minHeight: "clamp(200px, 50vh, 320px)",
-        }}
-      >
+    <div className="flex flex-col gap-6" role="img" aria-label={peakLabel}>
+      {/* Chart container */}
+      <div className="relative w-full" style={{ height: "260px" }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={chartData}
@@ -77,29 +87,35 @@ export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
               vertical={false}
               stroke="var(--hairline)"
               strokeDasharray="0"
+              strokeWidth={1}
             />
 
-            {/* X-axis with ~6 max ticks */}
+            {/* X-axis with ~6 max ticks, formatted HH:mm UTC */}
             <XAxis
               dataKey="t"
               tick={{
                 fontSize: 10,
                 fill: "var(--text-dim)",
-                fontFamily: "Geist Mono",
+                fontFamily: "Geist Mono, monospace",
               }}
+              tickFormatter={formatClock}
               tickLine={false}
-              axisLine={{ stroke: "var(--hairline)" }}
+              axisLine={{ stroke: "var(--hairline)", strokeWidth: 1 }}
               minTickGap={Math.floor((chartData.length / 6) * 50)}
             />
 
             {/* Y-axis hidden except 2 ticks */}
             <YAxis
-              tick={false}
+              tick={{
+                fontSize: 10,
+                fill: "var(--text-dim)",
+                fontFamily: "Geist Mono, monospace",
+              }}
               axisLine={false}
               tickLine={false}
               domain={[0, peakValue * 1.1]}
               ticks={[0, peakValue]}
-              tickFormatter={() => ""}
+              width={0}
             />
 
             {/* Normal series (warm grey, solid) */}
@@ -107,7 +123,7 @@ export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
               type="monotone"
               dataKey="normal"
               stroke="var(--text-dim)"
-              fill="rgba(140, 137, 146, 0.1)"
+              fill="none"
               strokeWidth={1}
               isAnimationActive={false}
             />
@@ -122,6 +138,16 @@ export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
               isAnimationActive={false}
             />
 
+            {/* Optional: Shaded band for selected finding time range */}
+            {selectedStart !== null && selectedEnd !== null && (
+              <ReferenceArea
+                x1={selectedStart}
+                x2={selectedEnd}
+                fill="var(--accent)"
+                fillOpacity={0.05}
+              />
+            )}
+
             {/* Custom tooltip */}
             <Tooltip
               cursor={false}
@@ -130,54 +156,46 @@ export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
                 border: "1px solid var(--hairline)",
                 borderRadius: "2px",
                 padding: "8px",
-                fontFamily: "Geist Mono",
+                fontFamily: "Geist Mono, monospace",
                 fontSize: "11px",
                 color: "var(--text)",
               }}
-              formatter={(value: number) => [
-                (value as number).toLocaleString(),
-                "",
-              ]}
+              labelFormatter={(label: string) => formatClock(label)}
+              formatter={(value: number, name: string) => {
+                const displayName = name === "normal" ? "normal" : "flagged";
+                return [
+                  `${displayName} ${(value as number).toLocaleString()}`,
+                  "",
+                ];
+              }}
+              labelStyle={{ color: "var(--text-dim)" }}
             />
-
-            {/* Optional: Shaded band for selected finding time range */}
-            {selectedTimeRange && (
-              <Area
-                type="monotone"
-                dataKey={() => peakValue * 1.1}
-                fill="rgba(255, 159, 107, 0.05)"
-                stroke="none"
-                isAnimationActive={false}
-              />
-            )}
           </ComposedChart>
         </ResponsiveContainer>
       </div>
 
       {/* Visually hidden table for accessibility */}
-      <div className="sr-only" role="img" aria-label={peakLabel}>
-        <table>
-          <caption>Activity over time</caption>
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Normal Events</th>
-              <th>Flagged Events</th>
-              <th>Total</th>
+      <table className="sr-only">
+        <caption>Activity over time (UTC)</caption>
+        <thead>
+          <tr>
+            <th>Time (UTC)</th>
+            <th>Normal Events</th>
+            <th>Flagged Events</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {chartData.map((row, idx) => (
+            <tr key={idx}>
+              <td>{formatClock(row.t)}</td>
+              <td>{row.normal}</td>
+              <td>{row.flagged}</td>
+              <td>{row.normal + row.flagged}</td>
             </tr>
-          </thead>
-          <tbody>
-            {chartData.map((row, idx) => (
-              <tr key={idx}>
-                <td>{row.t}</td>
-                <td>{row.normal}</td>
-                <td>{row.flagged}</td>
-                <td>{row.normal + row.flagged}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

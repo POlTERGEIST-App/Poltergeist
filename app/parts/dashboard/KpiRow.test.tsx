@@ -50,13 +50,14 @@ describe("KpiRow", () => {
     expect(labels.length).toBeGreaterThan(0);
   });
 
-  it("should use tabular-nums font variant", () => {
+  it("should left-align content in left-to-right layout", () => {
     const { container } = render(
       <KpiRow events={100} flaggedEvents={50} highSeverity={1} uniqueIps={3} />,
     );
 
-    // Just verify numbers render (they might not have inline styles in test environment)
-    const labels = container.querySelectorAll(".label-mono");
-    expect(labels.length).toBeGreaterThan(0);
+    // Verify the grid has the divide-x class
+    const gridDiv = container.firstChild as HTMLElement;
+    const classes = gridDiv.className;
+    expect(classes).toContain("md:divide-x");
   });
 });

@@ -1,45 +1,45 @@
-import { useEffect, useRef } from 'react'
-import { LOG_SCHEMA_DOC } from '@/contract'
-import { X } from 'lucide-react'
+import { useEffect, useRef } from "react";
+import { LOG_SCHEMA_DOC } from "@/contract";
+import { X } from "lucide-react";
 
 interface SchemaDrawerProps {
-  open: boolean
-  onClose: () => void
+  open: boolean;
+  onClose: () => void;
 }
 
 export function SchemaDrawer({ open, onClose }: SchemaDrawerProps) {
-  const drawerRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose()
-        triggerRef.current?.focus()
+      if (e.key === "Escape") {
+        onClose();
+        triggerRef.current?.focus();
       }
-    }
+    };
 
     const handleClickOutside = (e: MouseEvent) => {
       if (drawerRef.current && !drawerRef.current.contains(e.target as Node)) {
-        onClose()
-        triggerRef.current?.focus()
+        onClose();
+        triggerRef.current?.focus();
       }
-    }
+    };
 
-    document.addEventListener('keydown', handleKeyDown)
-    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
 
-    drawerRef.current?.focus()
+    drawerRef.current?.focus();
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [open, onClose])
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [open, onClose]);
 
-  if (!open) return null
+  if (!open) return null;
 
   return (
     <>
@@ -48,7 +48,7 @@ export function SchemaDrawer({ open, onClose }: SchemaDrawerProps) {
         ref={drawerRef}
         role="dialog"
         aria-modal="true"
-        className="fixed bottom-0 right-0 top-0 z-50 w-full max-w-md overflow-y-auto bg-bg p-6 shadow-lg focus:outline-none"
+        className="fixed bottom-0 right-0 top-0 z-50 w-full max-w-md overflow-y-auto bg-bg p-6 shadow-lg"
         tabIndex={-1}
       >
         <div className="mb-6 flex items-center justify-between">
@@ -57,7 +57,7 @@ export function SchemaDrawer({ open, onClose }: SchemaDrawerProps) {
             ref={triggerRef}
             onClick={onClose}
             aria-label="Close drawer"
-            className="rounded-lg p-1 transition-colors hover:bg-glass focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="rounded-lg p-1 transition-colors hover:bg-glass"
           >
             <X size={20} className="text-text" />
           </button>
@@ -65,7 +65,10 @@ export function SchemaDrawer({ open, onClose }: SchemaDrawerProps) {
         <div className="space-y-6 font-mono text-sm text-text-dim">
           <div>
             <h3 className="mb-2 font-semibold text-text">CSV Format</h3>
-            <p className="mb-2">Expected columns: timestamp, src_ip, dst_ip, dst_port, protocol, status, bytes</p>
+            <p className="mb-2">
+              Expected columns: timestamp, src_ip, dst_ip, dst_port, protocol,
+              status, bytes
+            </p>
             <div className="rounded bg-glass p-3">
               <code className="whitespace-pre-wrap break-words text-xs">
                 timestamp,src_ip,dst_ip,dst_port,protocol,status,bytes
@@ -94,5 +97,5 @@ export function SchemaDrawer({ open, onClose }: SchemaDrawerProps) {
         </div>
       </div>
     </>
-  )
+  );
 }

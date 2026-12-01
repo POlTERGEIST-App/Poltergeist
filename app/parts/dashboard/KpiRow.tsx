@@ -19,65 +19,77 @@ export function KpiRow({
   const animatedUniqueIps = useCountUp(uniqueIps);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-0">
-      {/* EVENTS */}
-      <div className="flex flex-col items-center justify-center border-r border-hairline py-10 px-6">
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-0 divide-y md:divide-y-0 md:divide-x divide-hairline">
+      {/* EVENTS - first cell flush left, no padding on first cell */}
+      <div className="flex flex-col items-start justify-center py-10 px-6">
         <div
-          className="font-display font-tabular-nums text-center"
+          className="font-display"
           style={{
             fontSize: "clamp(48px, 6vw, 72px)",
             color: "var(--text)",
             fontVariantNumeric: "tabular-nums",
+            lineHeight: 1.1,
           }}
         >
           {animatedEvents.toLocaleString()}
         </div>
-        <div className="label-mono mt-2">EVENTS</div>
+        <div className="font-mono text-xs text-text-dim uppercase tracking-widest mt-3">
+          EVENTS
+        </div>
       </div>
 
       {/* FLAGGED EVENTS */}
-      <div className="flex flex-col items-center justify-center border-r border-hairline py-10 px-6 md:border-r-hairline">
+      <div className="flex flex-col items-start justify-center py-10 px-6 md:pl-6">
         <div
-          className="font-display text-center"
+          className="font-display"
           style={{
             fontSize: "clamp(48px, 6vw, 72px)",
             color: "var(--text)",
             fontVariantNumeric: "tabular-nums",
+            lineHeight: 1.1,
           }}
         >
           {animatedFlaggedEvents.toLocaleString()}
         </div>
-        <div className="label-mono mt-2">FLAGGED EVENTS*</div>
+        <div className="font-mono text-xs text-text-dim uppercase tracking-widest mt-3">
+          FLAGGED EVENTS*
+        </div>
       </div>
 
       {/* HIGH SEVERITY */}
-      <div className="flex flex-col items-center justify-center border-r border-hairline py-10 px-6">
+      <div className="flex flex-col items-start justify-center py-10 px-6 md:pl-6">
         <div
-          className="font-display text-center"
+          className="font-display"
           style={{
             fontSize: "clamp(48px, 6vw, 72px)",
             color: "var(--text)",
             fontVariantNumeric: "tabular-nums",
+            lineHeight: 1.1,
           }}
         >
           {animatedHighSeverity.toLocaleString()}
         </div>
-        <div className="label-mono mt-2">HIGH SEVERITY*</div>
+        <div className="font-mono text-xs text-text-dim uppercase tracking-widest mt-3">
+          HIGH SEVERITY*
+        </div>
       </div>
 
       {/* IPS INVOLVED */}
-      <div className="flex flex-col items-center justify-center py-10 px-6">
+      <div className="flex flex-col items-start justify-center py-10 px-6 md:pl-6">
         <div
-          className="font-display text-center"
+          className="font-display"
           style={{
             fontSize: "clamp(48px, 6vw, 72px)",
             color: "var(--text)",
             fontVariantNumeric: "tabular-nums",
+            lineHeight: 1.1,
           }}
         >
           {animatedUniqueIps.toLocaleString()}
         </div>
-        <div className="label-mono mt-2">IPS INVOLVED*</div>
+        <div className="font-mono text-xs text-text-dim uppercase tracking-widest mt-3">
+          IPS INVOLVED*
+        </div>
       </div>
     </div>
   );

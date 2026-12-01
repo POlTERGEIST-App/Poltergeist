@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useAnalysis } from "@/hooks/useAnalysis";
+import { formatRange } from "@/format";
 import { ArrowRight } from "lucide-react";
 
 interface ScenarioStripProps {
@@ -28,10 +29,8 @@ export function ScenarioStrip({
     navigate("/investigate");
   };
 
-  // Format time range
-  const startDate = new Date(startTime);
-  const endDate = new Date(endTime);
-  const timeRange = `${startDate.toLocaleTimeString()} – ${endDate.toLocaleTimeString()}`;
+  // Format time range in UTC
+  const timeRange = formatRange(startTime, endTime);
 
   // Display name
   const displayName = fileName || scenario.toUpperCase().replace(/_/g, " ");
@@ -39,12 +38,17 @@ export function ScenarioStrip({
   return (
     <div className="mx-auto max-w-7xl px-6 py-10 border-b border-hairline flex items-center justify-between gap-6">
       <div className="flex-1 min-w-0">
-        <div className="label-mono">SCENARIO</div>
+        <div className="font-mono text-xs text-text-dim uppercase">
+          SCENARIO
+        </div>
         <div className="mt-2 font-display text-lg md:text-xl text-text">
           {displayName}*
         </div>
         <div className="mt-1 font-mono text-xs text-text-dim">
           {totalEvents.toLocaleString()} events · {timeRange}
+        </div>
+        <div className="mt-2 font-mono text-xs text-text-dim">
+          All times UTC
         </div>
       </div>
       <button

@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Finding, Severity } from "@/contract";
 import { SeverityBadge } from "@/parts/shared/SeverityBadge";
 import { LabelMono } from "@/parts/shared/LabelMono";
 import { RULE_LABELS } from "./ruleLabels";
+import {
+  formatRange,
+  formatDate,
+  formatClockSeconds,
+  convertQuotes,
+} from "@/format";
 import { ChevronDown } from "lucide-react";
 
 interface FindingsListProps {
@@ -14,6 +20,8 @@ interface FindingsListProps {
 
 type SeverityFilter = "all" | "high" | "medium" | "low";
 
+const GRID_COLS = "grid-cols-[60px_1fr_1fr_1fr]";
+
 export function FindingsList({
   findings,
   selectedFindingId,
@@ -21,7 +29,16 @@ export function FindingsList({
 }: FindingsListProps) {
   const navigate = useNavigate();
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  // Default to expanding the highest severity finding
+  const defaultExpandedId = useMemo(() => {
+    if (findings.length === 0) return null;
+    return findings[0]?.id || null; // First item in sorted list (by severity)
+  }, [findings]);
+
+  const [expandedId, setExpandedId] = useState<string | null>(
+    defaultExpandedId,
+  );
 
   // Filter findings
   const filtered = findings.filter((f) => {
@@ -78,9 +95,28 @@ export function FindingsList({
                   : "border border-hairline text-text hover:border-text"
               }`}
             >
-              {filter === "all" ? "All" : filter === "high" ? "High" : filter === "medium" ? "Med" : "Low"}
+              {filter === "all"
+                ? "All"
+                : filter === "high"
+                  ? "High"
+                  : filter === "medium"
+                    ? "Med"
+                    : "Low"}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Header row - account for chevron spacing */}
+      <div className="hidden md:flex items-center gap-4 px-0 py-3 mb-2 border-b border-hairline">
+        <div className="flex-shrink-0 w-6"></div>
+        <div
+          className={`flex-1 grid ${GRID_COLS} gap-4 font-mono text-10px text-text-dim uppercase`}
+        >
+          <div className="whitespace-nowrap">SEVERITY</div>
+          <div className="whitespace-nowrap">RULE</div>
+          <div className="whitespace-nowrap">IPS</div>
+          <div className="whitespace-nowrap">OBSERVED / LIMIT</div>
         </div>
       </div>
 
@@ -93,81 +129,75 @@ export function FindingsList({
               ? `${finding.ips.slice(0, 2).join(", ")} +${finding.ips.length - 2}`
               : finding.ips.join(", ");
 
+          const whenText = `${formatRange(finding.timeRange[0], finding.timeRange[1])} · ${formatDate(finding.timeRange[0])}`;
+          const narrativeQuoted = convertQuotes(finding.narrative);
+
           return (
-            <div key={finding.id} className="py-4">
+            <div key={finding.id}>
               {/* Row header */}
-              <div className="flex items-center gap-4 mb-4">
-                <button
-                  onClick={() => toggleExpanded(finding.id)}
-                  aria-expanded={isExpanded}
-                  className="flex-shrink-0 p-1 rounded hover:bg-glass transition-colors"
-                >
+              <button
+                onClick={() => toggleExpanded(finding.id)}
+                aria-expanded={isExpanded}
+                className="w-full flex items-center gap-4 py-4 px-0 hover:bg-glass/30 transition-colors text-left"
+              >
+                <div className="flex-shrink-0 w-6 flex justify-center">
                   <ChevronDown
                     size={20}
                     style={{
                       transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
-                      transition: "transform 300ms cubic-bezier(0.2, 0.7, 0.1, 1)",
+                      transition:
+                        "transform 300ms cubic-bezier(0.2, 0.7, 0.1, 1)",
                     }}
                   />
-                </button>
+                </div>
 
                 {/* Grid row content */}
-                <div className="flex-1 grid grid-cols-1 md:grid-cols-5 gap-4 items-center md:min-w-0">
-                  {/* Severity badge */}
-                  <div className="md:col-span-1">
-                    <SeverityBadge severity={finding.severity} />
+                <div
+                  className={`flex-1 grid ${GRID_COLS} gap-4 items-center min-w-0`}
+                >
+                  {/* Severity badge + label */}
+                  <div className="flex items-center gap-2">
+                    <SeverityBadge severity={finding.severity} size={20} />
+                    <span className="font-mono text-sm text-text-dim uppercase">
+                      {finding.severity === "high"
+                        ? "HIGH"
+                        : finding.severity === "medium"
+                          ? "MED"
+                          : "LOW"}
+                    </span>
                   </div>
 
                   {/* Rule name */}
-                  <div className="md:col-span-1">
-                    <div className="font-display italic text-lg md:text-xl text-text">
-                      {RULE_LABELS[finding.rule]}
-                    </div>
+                  <div className="font-mono text-sm text-text truncate">
+                    {RULE_LABELS[finding.rule]}
                   </div>
 
                   {/* IPs */}
-                  <div className="md:col-span-1">
-                    <div className="font-mono text-sm text-text-dim break-words">
-                      {ipsDisplay}
-                    </div>
+                  <div className="font-mono text-sm text-text-dim truncate">
+                    {ipsDisplay}
                   </div>
 
                   {/* Observed / Threshold */}
-                  <div className="md:col-span-1">
-                    <div className="font-mono text-sm text-text-dim">
-                      {finding.observed} / {finding.threshold}
-                    </div>
-                  </div>
-
-                  {/* Open button */}
-                  <div className="md:col-span-1 flex justify-end">
-                    <button
-                      onClick={() => handleOpen(finding.id)}
-                      className="px-3 py-1 rounded-full border border-accent text-accent hover:bg-accent hover:text-bg font-mono text-xs uppercase transition-colors"
-                    >
-                      Open →
-                    </button>
+                  <div className="font-mono text-sm text-text-dim">
+                    {finding.observed} / {finding.threshold}
                   </div>
                 </div>
-              </div>
+              </button>
 
               {/* Expanded panel */}
               {isExpanded && (
-                <div
-                  className="pl-14 mt-4 overflow-hidden transition-all duration-300"
-                  style={{ maxHeight: isExpanded ? "1000px" : "0px" }}
-                >
-                  {/* 4-column grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-                    {/* WHAT */}
+                <div className="pl-10 pb-6 pt-2 space-y-6 border-t border-hairline/50 mt-2">
+                  {/* Row 1: WHAT / WHICH IPS / WHEN */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
                       <div className="font-mono text-xs text-text-dim uppercase mb-2">
                         WHAT
                       </div>
-                      <p className="text-sm text-text">{finding.reason}</p>
+                      <p className="text-sm text-text leading-relaxed">
+                        {finding.reason}
+                      </p>
                     </div>
 
-                    {/* WHICH IPS */}
                     <div>
                       <div className="font-mono text-xs text-text-dim uppercase mb-2">
                         WHICH IPS
@@ -179,55 +209,63 @@ export function FindingsList({
                       </div>
                     </div>
 
-                    {/* WHEN */}
                     <div>
                       <div className="font-mono text-xs text-text-dim uppercase mb-2">
                         WHEN
                       </div>
                       <div className="font-mono text-xs text-text">
-                        <div>{finding.timeRange[0]}</div>
-                        <div>to</div>
-                        <div>{finding.timeRange[1]}</div>
-                      </div>
-                    </div>
-
-                    {/* EVIDENCE */}
-                    <div>
-                      <div className="font-mono text-xs text-text-dim uppercase mb-2">
-                        EVIDENCE
-                      </div>
-                      <table className="font-mono text-xs text-text w-full">
-                        <thead>
-                          <tr className="border-b border-hairline">
-                            <th className="text-left pb-1">Time</th>
-                            <th className="text-left pb-1">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {finding.evidence.slice(0, 3).map((row, idx) => (
-                            <tr key={idx} className="border-b border-hairline">
-                              <td className="py-1">{row.time.split("T")[1]}</td>
-                              <td className="py-1">{row.status}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      <div className="text-xs text-text-dim mt-2">
-                        {finding.evidenceTotal} rows in total
+                        {whenText}
                       </div>
                     </div>
                   </div>
 
-                  {/* Narrative */}
-                  <div className="border-t border-hairline pt-4">
+                  {/* Row 2: Evidence table (full width) */}
+                  <div>
+                    <div className="font-mono text-xs text-text-dim uppercase mb-3">
+                      EVIDENCE
+                    </div>
+                    <table className="w-full font-mono text-xs">
+                      <thead>
+                        <tr className="border-b border-hairline">
+                          <th className="text-left pb-2 text-text-dim">TIME</th>
+                          <th className="text-left pb-2 text-text-dim">
+                            SOURCE
+                          </th>
+                          <th className="text-left pb-2 text-text-dim">
+                            DESTINATION
+                          </th>
+                          <th className="text-left pb-2 text-text-dim">PORT</th>
+                          <th className="text-left pb-2 text-text-dim">
+                            STATUS
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {finding.evidence.slice(0, 5).map((row, idx) => (
+                          <tr key={idx} className="border-b border-hairline">
+                            <td className="py-2 text-text">
+                              {formatClockSeconds(row.time)}
+                            </td>
+                            <td className="py-2 text-text">{row.src}</td>
+                            <td className="py-2 text-text">{row.dst}</td>
+                            <td className="py-2 text-text">{row.port}</td>
+                            <td className="py-2 text-text-dim">{row.status}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div className="mt-2 font-mono text-xs text-text-dim">
+                      {finding.evidenceTotal} rows in total
+                    </div>
+                  </div>
+
+                  {/* Row 3: Narrative */}
+                  <div>
                     <div className="font-mono text-xs text-text-dim uppercase mb-2">
                       GENERATED FROM THE EVIDENCE*
                     </div>
-                    <p
-                      className="font-display italic text-sm md:text-base text-text leading-relaxed"
-                      style={{ quotes: '"\\201C" "\\201D"' }}
-                    >
-                      "{finding.narrative}"
+                    <p className="font-display italic text-lg leading-[1.45] text-text">
+                      "{narrativeQuoted}"
                     </p>
                   </div>
                 </div>

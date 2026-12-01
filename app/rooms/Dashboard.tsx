@@ -49,13 +49,15 @@ export function Dashboard() {
         />
 
         {/* KPI Row */}
-        <div className="mx-auto max-w-7xl px-6 border-b border-hairline">
-          <KpiRow
-            events={summary.totalEvents}
-            flaggedEvents={summary.flaggedEvents}
-            highSeverity={highSeverityCount}
-            uniqueIps={summary.uniqueIps}
-          />
+        <div className="border-b border-hairline">
+          <div className="mx-auto max-w-7xl px-6">
+            <KpiRow
+              events={summary.totalEvents}
+              flaggedEvents={summary.flaggedEvents}
+              highSeverity={highSeverityCount}
+              uniqueIps={summary.uniqueIps}
+            />
+          </div>
         </div>
 
         {/* Two-column section: Severity Ring + Activity Chart */}
@@ -79,7 +81,7 @@ export function Dashboard() {
             {/* Activity Chart (8 cols) */}
             <div className="lg:col-span-8">
               <LabelMono number={2} text="ACTIVITY OVER TIME" />
-              <div className="mt-6">
+              <div className="mt-6 min-h-[320px]">
                 <ActivityChart data={result.activity} />
               </div>
             </div>
