@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  content: ["./index.html", "./app/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       colors: {
@@ -20,8 +20,8 @@ export default {
       },
       fontFamily: {
         display: ["Instrument Serif", "serif"],
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["Roboto Mono", "monospace"],
+        sans: ["Geist", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["Geist Mono", "monospace"],
       },
       backgroundImage: {
         grain:

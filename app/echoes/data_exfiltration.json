@@ -1,0 +1,340 @@
+{
+  "scenario": "data_exfiltration",
+  "generatedAt": "2026-11-26T18:20:00Z",
+  "summary": {
+    "totalEvents": 1245,
+    "flaggedEvents": 320,
+    "uniqueIps": 7,
+    "severity": {
+      "high": 1,
+      "medium": 0,
+      "low": 1
+    },
+    "startTime": "2026-11-26T17:50:00Z",
+    "endTime": "2026-11-26T18:15:00Z"
+  },
+  "findings": [
+    {
+      "id": "finding_de_001",
+      "rule": "data_exfiltration",
+      "severity": "high",
+      "ips": [
+        "192.168.1.200"
+      ],
+      "observed": 8750000,
+      "threshold": 1000000,
+      "timeRange": [
+        "2026-11-26T18:00:00Z",
+        "2026-11-26T18:10:00Z"
+      ],
+      "reason": "Internal host transferred 8.75 GB to external IP in 10 minutes (8x normal threshold)",
+      "narrative": "At 18:00, 192.168.1.200 initiated a large outbound data transfer to 203.0.113.42 (outside the internal network). Over 10 minutes, it transferred approximately 8.75 gigabytes of data via HTTPS (port 443). This volume is significantly above normal user behavior and may indicate unauthorized data export.",
+      "evidence": [
+        {
+          "time": "2026-11-26T18:00:00Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 1048576
+        },
+        {
+          "time": "2026-11-26T18:00:30Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 2097152
+        },
+        {
+          "time": "2026-11-26T18:02:00Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 1572864
+        },
+        {
+          "time": "2026-11-26T18:04:30Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 2147483
+        },
+        {
+          "time": "2026-11-26T18:06:00Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 1835008
+        },
+        {
+          "time": "2026-11-26T18:08:00Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 2097152
+        },
+        {
+          "time": "2026-11-26T18:09:00Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 1048576
+        },
+        {
+          "time": "2026-11-26T18:10:00Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 2097152
+        },
+        {
+          "time": "2026-11-26T18:10:00Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 1048576
+        },
+        {
+          "time": "2026-11-26T18:10:00Z",
+          "src": "192.168.1.200",
+          "dst": "203.0.113.42",
+          "port": 443,
+          "status": "ok",
+          "bytes": 905245
+        }
+      ],
+      "evidenceTotal": 320
+    },
+    {
+      "id": "finding_de_002",
+      "rule": "unusual_hour",
+      "severity": "low",
+      "ips": [
+        "10.0.0.3"
+      ],
+      "observed": 1,
+      "threshold": 1,
+      "timeRange": [
+        "2026-11-26T17:50:00Z",
+        "2026-11-26T22:00:00Z"
+      ],
+      "reason": "Background process activity detected outside normal hours",
+      "narrative": "10.0.0.3 showed consistent low-volume background traffic during evening hours. While the volume is minimal, the pattern and timing may warrant review to ensure it represents expected behavior.",
+      "evidence": [
+        {
+          "time": "2026-11-26T18:00:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T19:00:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T20:00:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T21:00:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T21:30:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T22:00:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T22:30:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T23:00:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T23:30:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-27T00:00:00Z",
+          "src": "10.0.0.3",
+          "dst": "192.168.1.253",
+          "port": 53,
+          "status": "ok"
+        }
+      ],
+      "evidenceTotal": 50
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "192.168.1.200",
+        "flagged": true,
+        "firstSeen": "2026-11-26T18:00:00Z"
+      },
+      {
+        "id": "203.0.113.42",
+        "flagged": false,
+        "firstSeen": "2026-11-26T18:00:00Z"
+      },
+      {
+        "id": "10.0.0.3",
+        "flagged": false,
+        "firstSeen": "2026-11-26T17:50:00Z"
+      },
+      {
+        "id": "192.168.1.253",
+        "flagged": false,
+        "firstSeen": "2026-11-26T18:00:00Z"
+      },
+      {
+        "id": "10.0.0.1",
+        "flagged": false,
+        "firstSeen": "2026-11-26T17:50:00Z"
+      },
+      {
+        "id": "192.168.1.254",
+        "flagged": false,
+        "firstSeen": "2026-11-26T17:50:00Z"
+      },
+      {
+        "id": "10.0.0.2",
+        "flagged": false,
+        "firstSeen": "2026-11-26T18:05:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge_de_001",
+        "source": "192.168.1.200",
+        "target": "203.0.113.42",
+        "count": 320,
+        "flagged": true,
+        "firstSeen": "2026-11-26T18:00:00Z"
+      },
+      {
+        "id": "edge_de_002",
+        "source": "10.0.0.3",
+        "target": "192.168.1.253",
+        "count": 50,
+        "flagged": false,
+        "firstSeen": "2026-11-26T18:00:00Z"
+      },
+      {
+        "id": "edge_de_003",
+        "source": "10.0.0.1",
+        "target": "192.168.1.254",
+        "count": 100,
+        "flagged": false,
+        "firstSeen": "2026-11-26T17:50:00Z"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": "2026-11-26T17:50:00Z",
+      "ip": "10.0.0.1",
+      "findingId": "finding_de_002"
+    },
+    {
+      "t": "2026-11-26T18:00:00Z",
+      "ip": "192.168.1.200",
+      "findingId": "finding_de_001"
+    }
+  ],
+  "activity": [
+    {
+      "t": "2026-11-26T17:50:00Z",
+      "normal": 200,
+      "flagged": 0
+    },
+    {
+      "t": "2026-11-26T18:00:00Z",
+      "normal": 100,
+      "flagged": 320
+    },
+    {
+      "t": "2026-11-26T18:02:00Z",
+      "normal": 110,
+      "flagged": 310
+    },
+    {
+      "t": "2026-11-26T18:04:00Z",
+      "normal": 120,
+      "flagged": 300
+    },
+    {
+      "t": "2026-11-26T18:06:00Z",
+      "normal": 125,
+      "flagged": 290
+    },
+    {
+      "t": "2026-11-26T18:08:00Z",
+      "normal": 130,
+      "flagged": 280
+    },
+    {
+      "t": "2026-11-26T18:10:00Z",
+      "normal": 300,
+      "flagged": 0
+    },
+    {
+      "t": "2026-11-26T19:00:00Z",
+      "normal": 250,
+      "flagged": 0
+    },
+    {
+      "t": "2026-11-26T20:00:00Z",
+      "normal": 240,
+      "flagged": 0
+    },
+    {
+      "t": "2026-11-26T21:00:00Z",
+      "normal": 230,
+      "flagged": 0
+    },
+    {
+      "t": "2026-11-26T22:00:00Z",
+      "normal": 220,
+      "flagged": 0
+    }
+  ]
+}

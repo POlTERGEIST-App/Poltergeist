@@ -1,0 +1,429 @@
+{
+  "scenario": "port_scan",
+  "generatedAt": "2026-11-26T02:35:00Z",
+  "summary": {
+    "totalEvents": 2431,
+    "flaggedEvents": 412,
+    "uniqueIps": 6,
+    "severity": {
+      "high": 1,
+      "medium": 1,
+      "low": 1
+    },
+    "startTime": "2026-11-26T02:14:00Z",
+    "endTime": "2026-11-26T02:35:00Z"
+  },
+  "findings": [
+    {
+      "id": "finding_001",
+      "rule": "port_scan",
+      "severity": "high",
+      "ips": [
+        "10.0.0.5"
+      ],
+      "observed": 412,
+      "threshold": 100,
+      "timeRange": [
+        "2026-11-26T02:14:00Z",
+        "2026-11-26T02:19:00Z"
+      ],
+      "reason": "Single source contacted 412 unique destination ports in 5 minutes",
+      "narrative": "At 02:14, 10.0.0.5 began rapidly attempting connections to many different destination ports. Within 5 minutes, it had made contact attempts on 412 distinct ports across the range 1-65535. This pattern is characteristic of a port-scanning attack probing for open services.",
+      "evidence": [
+        {
+          "time": "2026-11-26T02:14:00Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "blocked"
+        },
+        {
+          "time": "2026-11-26T02:14:12Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 80,
+          "status": "blocked"
+        },
+        {
+          "time": "2026-11-26T02:14:24Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 443,
+          "status": "blocked"
+        },
+        {
+          "time": "2026-11-26T02:15:36Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 3306,
+          "status": "blocked"
+        },
+        {
+          "time": "2026-11-26T02:16:48Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 5432,
+          "status": "blocked"
+        },
+        {
+          "time": "2026-11-26T02:18:00Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 8080,
+          "status": "blocked"
+        },
+        {
+          "time": "2026-11-26T02:18:36Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 23456,
+          "status": "blocked"
+        },
+        {
+          "time": "2026-11-26T02:19:00Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 54321,
+          "status": "blocked"
+        },
+        {
+          "time": "2026-11-26T02:19:00Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 1234,
+          "status": "blocked"
+        },
+        {
+          "time": "2026-11-26T02:19:00Z",
+          "src": "10.0.0.5",
+          "dst": "192.168.1.1",
+          "port": 9999,
+          "status": "blocked"
+        }
+      ],
+      "evidenceTotal": 412
+    },
+    {
+      "id": "finding_002",
+      "rule": "connection_burst",
+      "severity": "medium",
+      "ips": [
+        "10.0.0.9"
+      ],
+      "observed": 185,
+      "threshold": 100,
+      "timeRange": [
+        "2026-11-26T02:28:00Z",
+        "2026-11-26T02:33:00Z"
+      ],
+      "reason": "Single source made 185 connection attempts in 5 minutes",
+      "narrative": "Beginning at 02:28, 10.0.0.9 initiated a burst of outbound connections. Over 5 minutes, it established or attempted 185 connections, suggesting either misconfigured software or lateral movement behavior.",
+      "evidence": [
+        {
+          "time": "2026-11-26T02:28:00Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.50",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:28:15Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.51",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:29:30Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.52",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:30:45Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.53",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:31:00Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.54",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:32:15Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.55",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:33:00Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.56",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:33:00Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.57",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:33:00Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.58",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:33:00Z",
+          "src": "10.0.0.9",
+          "dst": "192.168.1.59",
+          "port": 445,
+          "status": "ok"
+        }
+      ],
+      "evidenceTotal": 185
+    },
+    {
+      "id": "finding_003",
+      "rule": "unusual_hour",
+      "severity": "low",
+      "ips": [
+        "192.168.1.100"
+      ],
+      "observed": 1,
+      "threshold": 1,
+      "timeRange": [
+        "2026-11-26T02:00:00Z",
+        "2026-11-26T04:00:00Z"
+      ],
+      "reason": "Activity detected outside normal business hours",
+      "narrative": "Network activity from 192.168.1.100 was observed during early morning hours (02:00-04:00 UTC), which may be unusual depending on organizational policies. This could represent after-hours maintenance or potentially suspicious activity.",
+      "evidence": [
+        {
+          "time": "2026-11-26T02:15:00Z",
+          "src": "192.168.1.100",
+          "dst": "8.8.8.8",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T02:30:00Z",
+          "src": "192.168.1.100",
+          "dst": "8.8.8.8",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T03:00:00Z",
+          "src": "192.168.1.100",
+          "dst": "1.1.1.1",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T03:15:00Z",
+          "src": "192.168.1.100",
+          "dst": "1.1.1.1",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T03:45:00Z",
+          "src": "192.168.1.100",
+          "dst": "8.8.8.8",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T04:00:00Z",
+          "src": "192.168.1.100",
+          "dst": "1.1.1.1",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T04:15:00Z",
+          "src": "192.168.1.100",
+          "dst": "8.8.8.8",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T04:30:00Z",
+          "src": "192.168.1.100",
+          "dst": "1.1.1.1",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T04:45:00Z",
+          "src": "192.168.1.100",
+          "dst": "8.8.8.8",
+          "port": 53,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T05:00:00Z",
+          "src": "192.168.1.100",
+          "dst": "1.1.1.1",
+          "port": 53,
+          "status": "ok"
+        }
+      ],
+      "evidenceTotal": 20
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "10.0.0.5",
+        "flagged": true,
+        "firstSeen": "2026-11-26T02:14:00Z"
+      },
+      {
+        "id": "192.168.1.1",
+        "flagged": false,
+        "firstSeen": "2026-11-26T02:14:00Z"
+      },
+      {
+        "id": "10.0.0.9",
+        "flagged": true,
+        "firstSeen": "2026-11-26T02:28:00Z"
+      },
+      {
+        "id": "192.168.1.50",
+        "flagged": false,
+        "firstSeen": "2026-11-26T02:28:00Z"
+      },
+      {
+        "id": "192.168.1.100",
+        "flagged": false,
+        "firstSeen": "2026-11-26T02:00:00Z"
+      },
+      {
+        "id": "8.8.8.8",
+        "flagged": false,
+        "firstSeen": "2026-11-26T02:15:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge_001",
+        "source": "10.0.0.5",
+        "target": "192.168.1.1",
+        "count": 412,
+        "flagged": true,
+        "firstSeen": "2026-11-26T02:14:00Z"
+      },
+      {
+        "id": "edge_002",
+        "source": "10.0.0.9",
+        "target": "192.168.1.50",
+        "count": 185,
+        "flagged": true,
+        "firstSeen": "2026-11-26T02:28:00Z"
+      },
+      {
+        "id": "edge_003",
+        "source": "192.168.1.100",
+        "target": "8.8.8.8",
+        "count": 20,
+        "flagged": false,
+        "firstSeen": "2026-11-26T02:15:00Z"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": "2026-11-26T02:14:00Z",
+      "ip": "10.0.0.5",
+      "findingId": "finding_001"
+    },
+    {
+      "t": "2026-11-26T02:28:00Z",
+      "ip": "10.0.0.9",
+      "findingId": "finding_002"
+    },
+    {
+      "t": "2026-11-26T02:00:00Z",
+      "ip": "192.168.1.100",
+      "findingId": "finding_003"
+    }
+  ],
+  "activity": [
+    {
+      "t": "2026-11-26T02:14:00Z",
+      "normal": 50,
+      "flagged": 400
+    },
+    {
+      "t": "2026-11-26T02:15:00Z",
+      "normal": 60,
+      "flagged": 390
+    },
+    {
+      "t": "2026-11-26T02:16:00Z",
+      "normal": 55,
+      "flagged": 395
+    },
+    {
+      "t": "2026-11-26T02:17:00Z",
+      "normal": 65,
+      "flagged": 385
+    },
+    {
+      "t": "2026-11-26T02:18:00Z",
+      "normal": 70,
+      "flagged": 380
+    },
+    {
+      "t": "2026-11-26T02:19:00Z",
+      "normal": 100,
+      "flagged": 12
+    },
+    {
+      "t": "2026-11-26T02:20:00Z",
+      "normal": 150,
+      "flagged": 0
+    },
+    {
+      "t": "2026-11-26T02:28:00Z",
+      "normal": 80,
+      "flagged": 165
+    },
+    {
+      "t": "2026-11-26T02:29:00Z",
+      "normal": 85,
+      "flagged": 160
+    },
+    {
+      "t": "2026-11-26T02:30:00Z",
+      "normal": 90,
+      "flagged": 155
+    },
+    {
+      "t": "2026-11-26T02:31:00Z",
+      "normal": 95,
+      "flagged": 150
+    },
+    {
+      "t": "2026-11-26T02:32:00Z",
+      "normal": 100,
+      "flagged": 145
+    },
+    {
+      "t": "2026-11-26T02:33:00Z",
+      "normal": 200,
+      "flagged": 0
+    }
+  ]
+}

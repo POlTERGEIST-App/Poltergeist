@@ -5,3 +5,7 @@ dist
 .env
 .env.local
 .env.*.local
+# Asset source files (keep out of repo)
+*.psd
+*.ai
+raw/

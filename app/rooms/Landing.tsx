@@ -52,15 +52,61 @@ export function Landing() {
       <SummoningOverlay />
 
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] overflow-hidden pt-20">
+      <section
+        className="relative overflow-hidden position-relative"
+        style={
+          {
+            height: "calc(100vh - var(--topbar-h))",
+            minHeight: "560px",
+          } as React.CSSProperties
+        }
+      >
+        <style>{`
+          :root {
+            --topbar-h: 64px;
+          }
+          @supports (height: 100svh) {
+            section {
+              height: calc(100svh - var(--topbar-h));
+            }
+          }
+          @media (max-width: 1023px) {
+            section {
+              height: auto;
+              min-height: calc(100svh - var(--topbar-h));
+            }
+          }
+          /* Responsive scale if hero width <680px */
+          @media (max-width: 679px) {
+            section > div:first-child > div {
+              transform: scale(0.88);
+              transform-origin: top left;
+            }
+          }
+          /* Hide annotation if hero width <600px */
+          @media (max-width: 599px) {
+            section .annotation-leader {
+              display: none;
+            }
+          }
+        `}</style>
+
         <div className="absolute inset-0 z-0">
           <HeroVisual />
         </div>
 
         <Container>
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div
+            className="relative z-10"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr",
+              gap: "2.5rem",
+              paddingTop: "12%",
+            }}
+          >
             {/* Hero text and buttons */}
-            <div className="lg:col-span-9 py-20">
+            <div style={{ maxHeight: "48%", overflow: "visible" }}>
               <h1
                 className="font-display leading-[1.02] tracking-tighter"
                 style={{ fontSize: "clamp(44px, 7vw, 104px)" }}
@@ -91,18 +137,21 @@ export function Landing() {
                 </button>
               </div>
 
-              {/* Glass cards and annotation */}
+              {/* Glass cards and annotation - positioned by percentages */}
               <div
-                className="relative mt-20 hidden md:block"
-                style={{ height: "280px" }}
+                className="hidden lg:block absolute inset-0 pointer-events-none"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                }}
               >
-                {/* Card 1 - bottom-left, tilted -4deg */}
+                {/* Card 1 - PORT SCAN at left 0%, top 66%, tilt -4deg */}
                 <div
-                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm"
+                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm pointer-events-auto"
                   style={{
                     transform: "rotate(-4deg)",
-                    left: "0",
-                    bottom: "0",
+                    left: "4%",
+                    top: "115%",
                     fontSize: "clamp(12px, 1vw, 14px)",
                   }}
                 >
@@ -114,13 +163,13 @@ export function Landing() {
                   </div>
                 </div>
 
-                {/* Card 2 - right at ~45% height, tilted +3deg */}
+                {/* Card 2 - BRUTE FORCE at right 22%, top 52%, tilt +3deg */}
                 <div
-                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm"
+                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm pointer-events-auto"
                   style={{
                     transform: "rotate(3deg)",
-                    right: "0",
-                    top: "45%",
+                    right: "24%",
+                    top: "64%",
                     fontSize: "clamp(12px, 1vw, 14px)",
                   }}
                 >
@@ -132,13 +181,13 @@ export function Landing() {
                   </div>
                 </div>
 
-                {/* Card 3 - centre-right lower, tilted +2deg */}
+                {/* Card 3 - DATA EXFILTRATION at right 0%, top 72%, tilt +2deg */}
                 <div
-                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm"
+                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm pointer-events-auto"
                   style={{
                     transform: "rotate(2deg)",
-                    right: "80px",
-                    bottom: "30px",
+                    right: "0%",
+                    top: "110%",
                     fontSize: "clamp(12px, 1vw, 14px)",
                   }}
                 >
@@ -150,10 +199,10 @@ export function Landing() {
                   </div>
                 </div>
 
-                {/* Annotation with leader line */}
+                {/* Annotation - left 34%, top 74% */}
                 <div
-                  className="absolute pointer-events-none"
-                  style={{ left: "140px", top: "80px" }}
+                  className="absolute pointer-events-none annotation-leader"
+                  style={{ left: "45%", top: "125%" }}
                 >
                   <svg
                     className="absolute w-24 h-16 -left-12 -top-8"
@@ -174,35 +223,24 @@ export function Landing() {
                   </div>
                 </div>
               </div>
-
-              {/* Mobile stacked cards <768px */}
-              <div className="md:hidden mt-20 space-y-4">
-                {[
-                  { label: "PORT SCAN*", value: "10 suspicious IPs" },
-                  { label: "BRUTE FORCE*", value: "847 failed attempts" },
-                  {
-                    label: "DATA EXFILTRATION*",
-                    value: "8.7 GB left the network",
-                  },
-                ].map((card, i) => (
-                  <div
-                    key={i}
-                    className="w-full hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm"
-                  >
-                    <div className="font-mono text-xs text-text-dim">
-                      {card.label}
-                    </div>
-                    <div className="font-mono text-text mt-1">{card.value}</div>
-                  </div>
-                ))}
-              </div>
             </div>
 
-            {/* Badge - hidden below 640px */}
-            <div className="hidden lg:flex lg:col-span-3 items-start justify-end pt-10">
+            {/* Badge - positioned top 10%, right 0% on desktop */}
+            <div
+              className="hidden lg:block absolute"
+              style={{
+                top: "10%",
+                right: "0%",
+                width: "160px",
+                height: "160px",
+                pointerEvents: "auto",
+              }}
+            >
               <div
-                className="relative p-4"
-                style={{ width: "160px", height: "160px" }}
+                className="relative p-4 w-full h-full"
+                style={{
+                  pointerEvents: "auto",
+                }}
               >
                 <svg
                   viewBox="0 0 160 160"
@@ -210,7 +248,6 @@ export function Landing() {
                   xmlns="http://www.w3.org/2000/svg"
                   overflow="visible"
                 >
-                  {/* Rotating text group */}
                   <g
                     className="badge-spin"
                     style={{
@@ -235,7 +272,7 @@ export function Landing() {
                       {...({
                         textLength: "370",
                         lengthAdjust: "spacing",
-                      } as any)}
+                      } as React.SVGProps<SVGTextElement>)}
                     >
                       <textPath
                         href="#circlePath"
@@ -247,7 +284,6 @@ export function Landing() {
                     </text>
                   </g>
 
-                  {/* Static hairline circle around star */}
                   <circle
                     cx="80"
                     cy="80"
@@ -258,7 +294,6 @@ export function Landing() {
                     className="text-hairline"
                   />
 
-                  {/* Static four-point star at center with concave sides */}
                   <path
                     d="M 80 62 L 83 74 L 95 77 L 83 80 L 86 92 L 80 84 L 74 92 L 77 80 L 65 77 L 77 74 Z"
                     fill="currentColor"
@@ -267,6 +302,28 @@ export function Landing() {
                 </svg>
                 <style>{`@keyframes badgeRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .badge-spin { animation: none !important; } }`}</style>
               </div>
+            </div>
+
+            {/* Mobile stacked cards <768px */}
+            <div className="md:hidden mt-20 space-y-3 w-full px-6">
+              {[
+                { label: "PORT SCAN*", value: "10 suspicious IPs" },
+                { label: "BRUTE FORCE*", value: "847 failed attempts" },
+                {
+                  label: "DATA EXFILTRATION*",
+                  value: "8.7 GB left the network",
+                },
+              ].map((card, i) => (
+                <div
+                  key={i}
+                  className="w-full hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm"
+                >
+                  <div className="font-mono text-xs text-text-dim">
+                    {card.label}
+                  </div>
+                  <div className="font-mono text-text mt-1">{card.value}</div>
+                </div>
+              ))}
             </div>
           </div>
         </Container>
@@ -743,8 +800,26 @@ export function Landing() {
             </div>
 
             <div className="lg:col-span-7">
+              <style>{`
+                @media (max-width: 1023px) {
+                  .investigation-container {
+                    min-height: 500px;
+                  }
+                }
+                @media (max-width: 767px) {
+                  .investigation-container {
+                    min-height: 600px;
+                  }
+                  .investigation-graph-area {
+                    min-height: 320px !important;
+                  }
+                  .investigation-details-panel {
+                    display: none;
+                  }
+                }
+              `}</style>
               <div
-                className="hairline rounded-sm border bg-glass backdrop-blur-sm overflow-hidden flex flex-col"
+                className="hairline rounded-sm border bg-glass backdrop-blur-sm overflow-hidden flex flex-col investigation-container"
                 style={{ minHeight: "440px" }}
               >
                 {/* TOP BAR */}
@@ -803,31 +878,25 @@ export function Landing() {
                     aria-labelledby="tab-graph"
                     role="tabpanel"
                     aria-label="Preview of the investigation graph"
-                    className={`flex-1 md:w-[62%] relative p-4 flex items-center justify-center transition-opacity duration-200 ${
+                    className={`flex-1 md:w-[62%] relative min-width-0 min-h-[360px] transition-opacity duration-200 investigation-graph-area ${
                       activeTab === "graph"
                         ? "opacity-100"
                         : "opacity-0 pointer-events-none"
                     }`}
+                    style={{ flex: "1 1 0", minWidth: "0" }}
                   >
-                    {/* Legend */}
-                    <div
-                      className="absolute top-3 left-3 font-mono text-text-dim pointer-events-none"
-                      style={{ fontSize: "10px", letterSpacing: "0.08em" }}
-                    >
-                      ○ normal ◉ flagged
-                    </div>
-
                     <svg
-                      viewBox="0 0 320 220"
+                      viewBox="0 0 640 400"
                       className="w-full h-full"
                       xmlns="http://www.w3.org/2000/svg"
+                      preserveAspectRatio="xMidYMid meet"
                       aria-hidden="true"
                     >
-                      {/* Concentric radar rings */}
+                      {/* Radar rings centred on (330, 200) */}
                       <circle
-                        cx="160"
-                        cy="110"
-                        r="80"
+                        cx="330"
+                        cy="200"
+                        r="60"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="0.5"
@@ -835,9 +904,9 @@ export function Landing() {
                         opacity="0.3"
                       />
                       <circle
-                        cx="160"
-                        cy="110"
-                        r="50"
+                        cx="330"
+                        cy="200"
+                        r="110"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="0.5"
@@ -845,9 +914,19 @@ export function Landing() {
                         opacity="0.3"
                       />
                       <circle
-                        cx="160"
-                        cy="110"
-                        r="20"
+                        cx="330"
+                        cy="200"
+                        r="160"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="0.5"
+                        className="text-hairline"
+                        opacity="0.3"
+                      />
+                      <circle
+                        cx="330"
+                        cy="200"
+                        r="210"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="0.5"
@@ -855,174 +934,97 @@ export function Landing() {
                         opacity="0.3"
                       />
 
-                      {/* Normal nodes (grey) */}
-                      <circle
-                        cx="80"
-                        cy="50"
-                        r="6"
-                        fill="currentColor"
-                        className="text-text-ghost"
-                      />
-                      <circle
-                        cx="240"
-                        cy="60"
-                        r="6"
-                        fill="currentColor"
-                        className="text-text-ghost"
-                      />
-                      <circle
-                        cx="260"
-                        cy="150"
-                        r="6"
-                        fill="currentColor"
-                        className="text-text-ghost"
-                      />
-                      <circle
-                        cx="200"
-                        cy="190"
-                        r="6"
-                        fill="currentColor"
-                        className="text-text-ghost"
-                      />
-                      <circle
-                        cx="80"
-                        cy="170"
-                        r="6"
-                        fill="currentColor"
-                        className="text-text-ghost"
-                      />
-                      <circle
-                        cx="40"
-                        cy="120"
-                        r="6"
-                        fill="currentColor"
-                        className="text-text-ghost"
-                      />
+                      {/* Normal nodes r=4 */}
+                      {[
+                        { x: 90, y: 70 },
+                        { x: 170, y: 320 },
+                        { x: 250, y: 60 },
+                        { x: 120, y: 200 },
+                        { x: 470, y: 90 },
+                        { x: 540, y: 170 },
+                        { x: 560, y: 300 },
+                        { x: 430, y: 330 },
+                        { x: 300, y: 350 },
+                        { x: 200, y: 130 },
+                      ].map((node, i) => (
+                        <circle
+                          key={`normal-${i}`}
+                          cx={node.x}
+                          cy={node.y}
+                          r="4"
+                          fill="currentColor"
+                          className="text-text-dim"
+                        />
+                      ))}
 
                       {/* Ghost nodes at 30% opacity */}
-                      <circle
-                        cx="120"
-                        cy="40"
-                        r="6"
-                        fill="currentColor"
-                        className="text-text-ghost"
-                        opacity="0.3"
-                      />
-                      <circle
-                        cx="200"
-                        cy="80"
-                        r="6"
-                        fill="currentColor"
-                        className="text-text-ghost"
-                        opacity="0.3"
-                      />
+                      {[
+                        { x: 600, y: 60 },
+                        { x: 60, y: 330 },
+                      ].map((node, i) => (
+                        <circle
+                          key={`ghost-${i}`}
+                          cx={node.x}
+                          cy={node.y}
+                          r="4"
+                          fill="currentColor"
+                          className="text-text-dim"
+                          opacity="0.3"
+                        />
+                      ))}
 
-                      {/* Normal edges */}
-                      <line
-                        x1="80"
-                        y1="50"
-                        x2="160"
-                        y2="110"
-                        stroke="currentColor"
-                        strokeWidth="1"
-                        className="text-hairline"
-                      />
-                      <line
-                        x1="240"
-                        y1="60"
-                        x2="160"
-                        y2="110"
-                        stroke="currentColor"
-                        strokeWidth="1"
-                        className="text-hairline"
-                      />
-                      <line
-                        x1="260"
-                        y1="150"
-                        x2="160"
-                        y2="110"
-                        stroke="currentColor"
-                        strokeWidth="1"
-                        className="text-hairline"
-                      />
-                      <line
-                        x1="200"
-                        y1="190"
-                        x2="160"
-                        y2="110"
-                        stroke="currentColor"
-                        strokeWidth="1"
-                        className="text-hairline"
-                      />
-                      <line
-                        x1="80"
-                        y1="170"
-                        x2="160"
-                        y2="110"
-                        stroke="currentColor"
-                        strokeWidth="1"
-                        className="text-hairline"
-                      />
-                      <line
-                        x1="40"
-                        y1="120"
-                        x2="160"
-                        y2="110"
-                        stroke="currentColor"
-                        strokeWidth="1"
-                        className="text-hairline"
-                      />
+                      {/* Grey hairline edges */}
+                      {[
+                        { x1: 90, y1: 70, x2: 250, y2: 60 },
+                        { x1: 250, y1: 60, x2: 330, y2: 200 },
+                        { x1: 120, y1: 200, x2: 330, y2: 200 },
+                        { x1: 170, y1: 320, x2: 300, y2: 350 },
+                        { x1: 300, y1: 350, x2: 330, y2: 200 },
+                        { x1: 470, y1: 90, x2: 540, y2: 170 },
+                        { x1: 540, y1: 170, x2: 560, y2: 300 },
+                        { x1: 200, y1: 130, x2: 90, y2: 70 },
+                      ].map((edge, i) => (
+                        <line
+                          key={`edge-${i}`}
+                          x1={edge.x1}
+                          y1={edge.y1}
+                          x2={edge.x2}
+                          y2={edge.y2}
+                          stroke="currentColor"
+                          strokeWidth="1"
+                          className="text-hairline"
+                        />
+                      ))}
 
-                      {/* Orange dashed edges from flagged node */}
-                      <line
-                        x1="160"
-                        y1="110"
-                        x2="80"
-                        y2="50"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeDasharray="4 3"
-                        className="text-accent flagged-edge"
-                        opacity="0"
-                        style={{
-                          animation: "fadeInEdge 10s ease-in-out infinite",
-                        }}
-                      />
-                      <line
-                        x1="160"
-                        y1="110"
-                        x2="240"
-                        y2="60"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeDasharray="4 3"
-                        className="text-accent flagged-edge"
-                        opacity="0"
-                        style={{
-                          animation: "fadeInEdge 10s ease-in-out 2s infinite",
-                        }}
-                      />
-                      <line
-                        x1="160"
-                        y1="110"
-                        x2="260"
-                        y2="150"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeDasharray="4 3"
-                        className="text-accent flagged-edge"
-                        opacity="0"
-                        style={{
-                          animation: "fadeInEdge 10s ease-in-out 4s infinite",
-                        }}
-                      />
+                      {/* Orange dashed edges from flagged (330, 200) */}
+                      {[
+                        { x2: 470, y2: 90, delay: 0 },
+                        { x2: 560, y2: 300, delay: 2 },
+                        { x2: 430, y2: 330, delay: 4 },
+                      ].map((edge, i) => (
+                        <line
+                          key={`dashed-${i}`}
+                          x1="330"
+                          y1="200"
+                          x2={edge.x2}
+                          y2={edge.y2}
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeDasharray="4 3"
+                          className="text-accent flagged-edge"
+                          opacity="0"
+                          style={{
+                            animation: `fadeInEdge 10s ease-in-out ${edge.delay}s infinite`,
+                          }}
+                        />
+                      ))}
 
-                      {/* Flagged node with layers */}
-                      {/* Outer halo */}
+                      {/* Flagged node at (330, 200) */}
+                      {/* Pulsing halo r=40 */}
                       <circle
-                        cx="160"
-                        cy="110"
-                        r="18"
+                        cx="330"
+                        cy="200"
+                        r="40"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1"
@@ -1032,11 +1034,11 @@ export function Landing() {
                           animation: "pulseHalo 6s ease-in-out infinite",
                         }}
                       />
-                      {/* Wireframe ring */}
+                      {/* Dotted halftone disc r=18 */}
                       <circle
-                        cx="160"
-                        cy="110"
-                        r="10"
+                        cx="330"
+                        cy="200"
+                        r="18"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1"
@@ -1044,47 +1046,70 @@ export function Landing() {
                         className="text-accent"
                         opacity="0.6"
                       />
-                      {/* Orange core */}
+                      {/* Thin ring r=26 */}
                       <circle
-                        cx="160"
-                        cy="110"
-                        r="5"
+                        cx="330"
+                        cy="200"
+                        r="26"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="0.5"
+                        className="text-accent"
+                        opacity="0.4"
+                      />
+                      {/* Orange core r=6 */}
+                      <circle
+                        cx="330"
+                        cy="200"
+                        r="6"
                         fill="currentColor"
                         className="text-accent"
                       />
+
+                      {/* Legend ONE line nowrap, mono 10px top-left 12px inset */}
+                      <text
+                        x="12"
+                        y="28"
+                        className="font-mono fill-text-dim"
+                        fontSize="10"
+                        style={{ whiteSpace: "nowrap" }}
+                      >
+                        {/* Using Unicode circles for legend, inline SVG dots alternative would be: */}
+                        ○ normal ● flagged
+                      </text>
                     </svg>
 
-                    {/* Annotation anchored to flagged node */}
+                    {/* HTML Annotation positioned by percentage at left:51.5% top:50% */}
                     <div
                       className="absolute pointer-events-none"
                       style={{
-                        left: "50%",
+                        left: "51.5%",
                         top: "50%",
-                        transform: "translate(-50%, -50%)",
+                        transform: "translate(0, -50%)",
                       }}
                     >
-                      {/* Orange dot at the node */}
+                      {/* Orange dot */}
                       <div
-                        className="absolute w-2 h-2 rounded-full bg-accent"
-                        style={{ left: "-4px", top: "-4px" }}
+                        className="absolute w-1.5 h-1.5 rounded-full bg-accent"
+                        style={{ left: "-3px", top: "-3px" }}
                       />
 
-                      {/* Leader line going up-right */}
+                      {/* 40px hairline leader going up-right */}
                       <svg
-                        width="48"
-                        height="48"
-                        viewBox="0 0 48 48"
+                        width="40"
+                        height="40"
+                        viewBox="0 0 40 40"
                         style={{
                           position: "absolute",
-                          left: "-24px",
-                          top: "-24px",
+                          left: "-20px",
+                          top: "-20px",
                         }}
                         aria-hidden="true"
                       >
                         <line
                           x1="0"
-                          y1="24"
-                          x2="48"
+                          y1="20"
+                          x2="40"
                           y2="0"
                           stroke="currentColor"
                           strokeWidth="0.5"
@@ -1092,10 +1117,10 @@ export function Landing() {
                         />
                       </svg>
 
-                      {/* Caption at leader end */}
+                      {/* Caption "10.0.0.5 · PORT_SCAN* · 412/100" mono 11px */}
                       <span
                         className="absolute font-mono text-[11px] text-text-dim whitespace-nowrap"
-                        style={{ left: "32px", top: "-18px" }}
+                        style={{ left: "24px", top: "-14px" }}
                       >
                         10.0.0.5 · PORT_SCAN* · 412/100
                       </span>
@@ -1107,145 +1132,221 @@ export function Landing() {
                     id="tabpanel-list"
                     aria-labelledby="tab-list"
                     role="tabpanel"
-                    className={`flex-1 md:w-[62%] relative p-4 flex flex-col transition-opacity duration-200 ${
+                    className={`flex-1 md:w-[62%] relative overflow-y-auto transition-opacity duration-200 ${
                       activeTab === "list"
                         ? "opacity-100"
                         : "opacity-0 pointer-events-none"
                     }`}
                   >
-                    <table className="w-full text-sm border-collapse">
-                      <thead>
-                        <tr className="border-b border-hairline">
-                          <th className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-dim text-left p-2">
-                            Severity
-                          </th>
-                          <th className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-dim text-left p-2">
-                            Rule
-                          </th>
-                          <th className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-dim text-left p-2">
-                            IP
-                          </th>
-                          <th className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-dim text-left p-2">
-                            Observed / Limit
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {/* Row 1: HIGH – highlighted */}
-                        <tr className="border-b border-hairline bg-glass/50 border-l-2 border-l-accent">
-                          <td className="p-2 font-mono text-xs">
-                            <SeverityBadge severity="high" />
-                          </td>
-                          <td className="p-2 font-mono text-xs text-text">
-                            Possible port scan
-                          </td>
-                          <td className="p-2 font-mono text-xs text-text">
-                            10.0.0.5
-                          </td>
-                          <td className="p-2 font-mono text-xs text-text">
-                            412 / 100
-                          </td>
-                        </tr>
-                        {/* Row 2: MED */}
-                        <tr className="border-b border-hairline">
-                          <td className="p-2 font-mono text-xs">
-                            <SeverityBadge severity="medium" />
-                          </td>
-                          <td className="p-2 font-mono text-xs text-text">
-                            Connection burst
-                          </td>
-                          <td className="p-2 font-mono text-xs text-text">
-                            10.0.0.9
-                          </td>
-                          <td className="p-2 font-mono text-xs text-text">
-                            86 / 60
-                          </td>
-                        </tr>
-                        {/* Row 3: LOW */}
-                        <tr className="border-b border-hairline">
-                          <td className="p-2 font-mono text-xs">
-                            <SeverityBadge severity="low" />
-                          </td>
-                          <td className="p-2 font-mono text-xs text-text">
-                            Unusual hour access
-                          </td>
-                          <td className="p-2 font-mono text-xs text-text">
-                            10.0.0.14
-                          </td>
-                          <td className="p-2 font-mono text-xs text-text">
-                            3 / 2
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                    <div className="p-5">
+                      <div
+                        className="grid gap-px bg-hairline"
+                        style={{
+                          gridTemplateColumns:
+                            "104px minmax(0, 1.6fr) 112px 120px",
+                          columnGap: "16px",
+                          alignItems: "center",
+                        }}
+                      >
+                        {/* Header row */}
+                        {["SEVERITY", "RULE", "IP", "OBS / LIMIT"].map(
+                          (label) => (
+                            <div
+                              key={label}
+                              className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim py-3 bg-bg"
+                            >
+                              {label}
+                            </div>
+                          ),
+                        )}
 
-                    {/* Note below table */}
-                    <div className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim">
-                      SAME FINDINGS, LIST VIEW*
+                        {/* Row 1: HIGH – highlighted */}
+                        {[
+                          <SeverityBadge key="sev1" severity="high" />,
+                          "Possible port scan",
+                          "10.0.0.5",
+                          "412 / 100",
+                        ].map((cell, i) => (
+                          <div
+                            key={`row1-${i}`}
+                            className={`font-mono text-[13px] py-3 bg-bg ${
+                              i === 0
+                                ? ""
+                                : "text-text whitespace-nowrap overflow-hidden text-overflow-ellipsis"
+                            } ${i === 0 ? "border-l-2 border-l-accent bg-glass/40" : ""}`}
+                          >
+                            {cell}
+                          </div>
+                        ))}
+
+                        {/* Row 2: MED */}
+                        {[
+                          <SeverityBadge key="sev2" severity="medium" />,
+                          "Connection burst",
+                          "10.0.0.9",
+                          "86 / 60",
+                        ].map((cell, i) => (
+                          <div
+                            key={`row2-${i}`}
+                            className={`font-mono text-[13px] py-3 bg-bg text-text ${
+                              i !== 0
+                                ? "whitespace-nowrap overflow-hidden text-overflow-ellipsis"
+                                : ""
+                            }`}
+                          >
+                            {cell}
+                          </div>
+                        ))}
+
+                        {/* Row 3: LOW */}
+                        {[
+                          <SeverityBadge key="sev3" severity="low" />,
+                          "Unusual hour access",
+                          "10.0.0.14",
+                          "3 / 2",
+                        ].map((cell, i) => (
+                          <div
+                            key={`row3-${i}`}
+                            className={`font-mono text-[13px] py-3 bg-bg text-text ${
+                              i !== 0
+                                ? "whitespace-nowrap overflow-hidden text-overflow-ellipsis"
+                                : ""
+                            }`}
+                          >
+                            {cell}
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="mt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim">
+                        SAME FINDINGS, LIST VIEW*
+                      </div>
                     </div>
                   </div>
 
                   {/* DETAILS PANEL */}
-                  <div className="hidden md:flex md:w-[38%] flex-col border-l border-hairline overflow-y-auto">
-                    <div className="p-5 space-y-4">
-                      <SeverityBadge severity="high" />
+                  <div
+                    className="hidden md:flex md:w-[38%] flex-col border-l border-hairline overflow-y-auto investigation-details-panel"
+                    style={{ minWidth: "300px", padding: "20px" }}
+                  >
+                    <div className="flex flex-col h-full space-y-0">
+                      {/* Severity badge */}
+                      <div>
+                        <SeverityBadge severity="high" />
+                      </div>
 
-                      <p
+                      {/* 12px gap */}
+                      <div style={{ height: "12px" }} />
+
+                      {/* Title - Instrument Serif italic 24px */}
+                      <h3
                         className="font-display italic text-text"
-                        style={{ fontSize: "24px" }}
+                        style={{ fontSize: "24px", lineHeight: "1.2" }}
                       >
                         Possible port scan
+                      </h3>
+
+                      {/* 16px gap */}
+                      <div style={{ height: "16px" }} />
+
+                      {/* Hairline */}
+                      <div className="border-t border-hairline" />
+
+                      {/* 16px gap */}
+                      <div style={{ height: "16px" }} />
+
+                      {/* 2x2 mono data grid */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <div className="font-mono text-[10px] text-text-dim">
+                            IP
+                          </div>
+                          <div className="font-mono text-[13px] text-text mt-1">
+                            10.0.0.5
+                          </div>
+                        </div>
+                        <div>
+                          <div className="font-mono text-[10px] text-text-dim">
+                            OBSERVED
+                          </div>
+                          <div className="font-mono text-[13px] text-text mt-1">
+                            412
+                          </div>
+                        </div>
+                        <div>
+                          <div className="font-mono text-[10px] text-text-dim">
+                            THRESHOLD
+                          </div>
+                          <div className="font-mono text-[13px] text-text mt-1">
+                            100
+                          </div>
+                        </div>
+                        <div>
+                          <div className="font-mono text-[10px] text-text-dim">
+                            WINDOW
+                          </div>
+                          <div className="font-mono text-[13px] text-text mt-1">
+                            02:14–02:19
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 20px gap */}
+                      <div style={{ height: "20px" }} />
+
+                      {/* THE STORY* label */}
+                      <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-dim">
+                        THE STORY*
+                      </div>
+
+                      {/* 8px gap */}
+                      <div style={{ height: "8px" }} />
+
+                      {/* Quote with proper curly quotes */}
+                      <p
+                        className="font-display italic text-text"
+                        style={{
+                          fontSize: "18px",
+                          letterSpacing: "0",
+                          lineHeight: "1.45",
+                        }}
+                      >
+                        "At 02:14, 10.0.0.5 began knocking on 412 doors in five
+                        minutes…"
                       </p>
 
-                      {/* 2-col grid */}
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-hairline pt-3 text-xs">
-                        <div>
-                          <div className="font-mono text-text-dim">IP</div>
-                          <div className="font-mono text-text">10.0.0.5</div>
-                        </div>
-                        <div>
-                          <div className="font-mono text-text-dim">
-                            Observed
-                          </div>
-                          <div className="font-mono text-text">412</div>
-                        </div>
-                        <div>
-                          <div className="font-mono text-text-dim">
-                            Threshold
-                          </div>
-                          <div className="font-mono text-text">100</div>
-                        </div>
-                        <div>
-                          <div className="font-mono text-text-dim">Window</div>
-                          <div className="font-mono text-text">02:14–02:19</div>
-                        </div>
+                      {/* 12px gap */}
+                      <div style={{ height: "12px" }} />
+
+                      {/* GENERATED FROM THE EVIDENCE* */}
+                      <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-dim">
+                        GENERATED FROM THE EVIDENCE*
                       </div>
 
-                      {/* Story */}
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim">
-                          THE STORY*
-                        </span>
-                        <p
-                          className="font-display italic text-text-dim mt-2"
-                          style={{ fontSize: "14px", lineHeight: "1.4" }}
-                        >
-                          "At 02:14, 10.0.0.5 began knocking on 412 doors in
-                          five minutes…"
-                        </p>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim mt-1 block">
-                          GENERATED FROM THE EVIDENCE*
-                        </span>
-                      </div>
+                      {/* margin-top: auto pushes activity to bottom */}
+                      <div style={{ marginTop: "auto" }} />
 
-                      {/* Activity sparkline */}
+                      {/* ACTIVITY sparkline */}
                       <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-dim mb-2">
                           ACTIVITY*
-                        </span>
-                        <svg viewBox="0 0 100 32" className="w-full h-8 mt-2">
+                        </div>
+                        <svg
+                          viewBox="0 0 100 56"
+                          className="w-full"
+                          style={{ height: "56px" }}
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          {/* Faint orange area under line */}
                           <polyline
-                            points="0,24 10,22 20,20 30,15 40,8 50,10 60,18 70,22 80,24 90,26 100,28"
+                            points="0,50 10,48 20,46 30,41 40,34 50,36 60,44 70,48 80,50 90,52 100,54"
+                            fill="currentColor"
+                            fillOpacity="0.1"
+                            className="text-accent"
+                          />
+                          {/* 1px orange line */}
+                          <polyline
+                            points="0,50 10,48 20,46 30,41 40,34 50,36 60,44 70,48 80,50 90,52 100,54"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="1"

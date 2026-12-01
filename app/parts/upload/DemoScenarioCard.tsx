@@ -1,0 +1,47 @@
+import { ScenarioName } from '@/contract'
+import { useAnalysis } from '@/hooks/useAnalysis'
+import { Activity, Radio, Zap } from 'lucide-react'
+
+interface DemoScenarioCardProps {
+  name: ScenarioName
+}
+
+const scenarios: Record<ScenarioName, { icon: React.ReactNode; title: string; description: string }> = {
+  brute_force: {
+    icon: <Radio className="text-accent" size={20} />,
+    title: 'Brute force',
+    description: 'Credential-guessing attack',
+  },
+  port_scan: {
+    icon: <Activity className="text-accent" size={20} />,
+    title: 'Port scan',
+    description: 'Network reconnaissance',
+  },
+  data_exfiltration: {
+    icon: <Zap className="text-accent" size={20} />,
+    title: 'Data exfiltration',
+    description: 'Suspicious data transfer',
+  },
+}
+
+export function DemoScenarioCard({ name }: DemoScenarioCardProps) {
+  const { runDemo } = useAnalysis()
+  const scenario = scenarios[name]
+
+  return (
+    <button
+      onClick={() => runDemo(name)}
+      className="hairline flex flex-col gap-3 rounded-lg border bg-transparent p-4 transition-all hover:bg-glass focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      aria-label={`Load ${scenario.title} demo scenario`}
+    >
+      <div className="flex items-center gap-2">
+        {scenario.icon}
+        <span className="font-mono text-sm font-medium text-text">{scenario.title}</span>
+      </div>
+      <div className="text-left">
+        <p className="text-xs text-text-dim">{scenario.description}</p>
+        <p className="mt-1 font-mono text-xs text-text-dim">~2,400 events</p>
+      </div>
+    </button>
+  )
+}
