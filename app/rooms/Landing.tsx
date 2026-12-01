@@ -407,7 +407,7 @@ export function Landing() {
       </section>
 
       {/* How It Works */}
-      <section className="border-t border-hairline bg-bg py-20 md:py-24">
+      <section className="border-t border-hairline bg-bg py-20 md:py-24 flex flex-col justify-center">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12 items-center">
             <div className="lg:col-span-5">
@@ -694,7 +694,7 @@ export function Landing() {
       </section>
 
       {/* Detection Capabilities */}
-      <section className="border-t border-hairline bg-bg py-20 md:py-24">
+      <section className="border-t border-hairline bg-bg py-20 md:py-24 flex flex-col justify-center">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12 items-center">
             <div className="lg:col-span-5">
@@ -1436,7 +1436,7 @@ export function Landing() {
       </section>
 
       {/* Built for Deeper Investigations */}
-      <section className="border-t border-hairline bg-bg py-20 md:py-24">
+      <section className="border-t border-hairline bg-bg py-20 md:py-24 flex flex-col justify-center">
         <Container>
           <div className="text-center">
             <h2
@@ -1485,7 +1485,7 @@ export function Landing() {
       </section>
 
       {/* Final CTA */}
-      <section className="border-t border-hairline bg-bg py-24">
+      <section className="border-t border-hairline bg-bg py-24 flex flex-col justify-center">
         <Container>
           <div className="text-center">
             <h2
