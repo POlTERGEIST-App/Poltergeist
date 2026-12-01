@@ -1,21 +1,104 @@
+import { useEffect } from "react";
 import { useAnalysis } from "@/hooks/useAnalysis";
 import { EmptyState } from "@/parts/shared/EmptyState";
 import { LabelMono } from "@/parts/shared/LabelMono";
+import { ScenarioStrip } from "@/parts/dashboard/ScenarioStrip";
+import { KpiRow } from "@/parts/dashboard/KpiRow";
+import { SeverityRing } from "@/parts/dashboard/SeverityRing";
+import { ActivityChart } from "@/parts/dashboard/ActivityChart";
+import { FindingsList } from "@/parts/dashboard/FindingsList";
+import { StippleEdge } from "@/parts/dashboard/StippleEdge";
 
 export function Dashboard() {
-  const { result } = useAnalysis();
+  const {
+    status,
+    result,
+    selectedFindingId,
+    selectFinding,
+    findingsBySeverity,
+  } = useAnalysis();
 
-  if (!result) {
+  // On mount, ensure default finding is selected
+  useEffect(() => {
+    if (result && !selectedFindingId && result.findings.length > 0) {
+      selectFinding(result.findings[0].id);
+    }
+  }, [result, selectedFindingId, selectFinding]);
+
+  if (status !== "ready" || !result) {
     return <EmptyState />;
   }
 
+  const { summary } = result;
+  const highSeverityCount = summary.severity.high || 0;
+
   return (
-    <div className="px-6 py-12">
-      <div className="max-w-7xl mx-auto">
-        <LabelMono number={1} text="DASHBOARD" />
-        <p className="mt-4 text-sm text-text-dim">
-          {result.scenario} • {result.fileName || "Demo"}
-        </p>
+    <div className="relative">
+      {/* StippleEdge background */}
+      <StippleEdge />
+
+      {/* Main content */}
+      <div className="relative z-10">
+        {/* Scenario strip */}
+        <ScenarioStrip
+          scenario={result.scenario}
+          fileName={result.fileName}
+          totalEvents={summary.totalEvents}
+          startTime={summary.startTime}
+          endTime={summary.endTime}
+        />
+
+        {/* KPI Row */}
+        <div className="mx-auto max-w-7xl px-6 border-b border-hairline">
+          <KpiRow
+            events={summary.totalEvents}
+            flaggedEvents={summary.flaggedEvents}
+            highSeverity={highSeverityCount}
+            uniqueIps={summary.uniqueIps}
+          />
+        </div>
+
+        {/* Two-column section: Severity Ring + Activity Chart */}
+        <div className="mx-auto max-w-7xl px-6 py-10 border-b border-hairline">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Severity Ring (4 cols) */}
+            <div className="lg:col-span-4 flex items-center justify-center">
+              <div className="w-full">
+                <LabelMono number={1} text="SEVERITY" />
+                <div className="mt-6">
+                  <SeverityRing
+                    high={summary.severity.high || 0}
+                    medium={summary.severity.medium || 0}
+                    low={summary.severity.low || 0}
+                    total={result.findings.length}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Activity Chart (8 cols) */}
+            <div className="lg:col-span-8">
+              <LabelMono number={2} text="ACTIVITY OVER TIME" />
+              <div className="mt-6">
+                <ActivityChart data={result.activity} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Findings List */}
+        <FindingsList
+          findings={findingsBySeverity}
+          selectedFindingId={selectedFindingId}
+          onSelectFinding={selectFinding}
+        />
+
+        {/* Footer note */}
+        <div className="mx-auto max-w-7xl px-6 py-10">
+          <p className="font-mono text-xs text-text-dim">
+            Findings are indicators, not confirmed attacks.
+          </p>
+        </div>
       </div>
     </div>
   );
