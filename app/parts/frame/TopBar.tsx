@@ -1,19 +1,18 @@
-import { Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import { Link, useLocation } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { Wordmark } from "./Wordmark";
 
 export function TopBar() {
-  const location = useLocation()
+  const location = useLocation();
 
-  const isActive = (path: string) => location.pathname === path
+  const isActive = (path: string) => location.pathname === path;
 
   return (
-    <header className="sticky top-0 z-40 border-b hairline bg-bg">
+    <header className="sticky top-0 z-40 border-b border-hairline bg-bg">
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
         {/* Wordmark */}
         <div className="flex-shrink-0">
-          <span className="font-display text-xl tracking-wide">
-            POLTERGEIST<span className="text-accent">°</span>
-          </span>
+          <Wordmark />
         </div>
 
         {/* Center nav */}
@@ -21,9 +20,9 @@ export function TopBar() {
           <Link
             to="/dashboard"
             className={`text-sm transition-colors ${
-              isActive('/dashboard')
-                ? 'text-text border-b border-accent'
-                : 'text-text-dim hover:text-text'
+              isActive("/dashboard")
+                ? "text-text border-b border-accent"
+                : "text-text-dim hover:text-text"
             }`}
           >
             Workspace
@@ -31,9 +30,9 @@ export function TopBar() {
           <Link
             to="/investigate"
             className={`text-sm transition-colors ${
-              isActive('/investigate')
-                ? 'text-text border-b border-accent'
-                : 'text-text-dim hover:text-text'
+              isActive("/investigate")
+                ? "text-text border-b border-accent"
+                : "text-text-dim hover:text-text"
             }`}
           >
             Investigation
@@ -41,9 +40,9 @@ export function TopBar() {
           <Link
             to="/report"
             className={`text-sm transition-colors ${
-              isActive('/report')
-                ? 'text-text border-b border-accent'
-                : 'text-text-dim hover:text-text'
+              isActive("/report")
+                ? "text-text border-b border-accent"
+                : "text-text-dim hover:text-text"
             }`}
           >
             Report
@@ -57,5 +56,5 @@ export function TopBar() {
         </button>
       </div>
     </header>
-  )
+  );
 }

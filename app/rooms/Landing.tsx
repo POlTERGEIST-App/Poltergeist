@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import { useAnalysis } from "@/hooks/useAnalysis";
+import { scrollToId } from "@/hooks/useSmoothScroll";
 import { HeroVisual } from "@/parts/frame/HeroVisual";
+import { Wordmark } from "@/parts/frame/Wordmark";
+import { GITHUB_URL } from "@/links";
 import { Dropzone } from "@/parts/upload/Dropzone";
 import { DemoScenarioCard } from "@/parts/upload/DemoScenarioCard";
 import { SchemaDrawer } from "@/parts/shared/SchemaDrawer";
@@ -32,8 +35,7 @@ export function Landing() {
   const uploadRef = useRef<HTMLDivElement>(null);
 
   const scrollToUpload = () => {
-    uploadRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    uploadRef.current?.querySelector("input")?.focus();
+    scrollToId("upload");
   };
 
   const handleTabKeyDown = (e: React.KeyboardEvent) => {
@@ -332,7 +334,8 @@ export function Landing() {
       {/* Upload Section */}
       <section
         id="upload"
-        className="border-t border-hairline bg-bg px-6 py-20 md:py-28"
+        className="border-t border-hairline bg-bg px-6 py-20 md:py-24"
+        style={{ scrollMarginTop: "calc(var(--topbar-h, 64px) + 16px)" }}
       >
         <Container>
           <div className="mb-8">
@@ -404,9 +407,9 @@ export function Landing() {
       </section>
 
       {/* How It Works */}
-      <section className="border-t border-hairline bg-bg py-20 md:py-28">
+      <section className="border-t border-hairline bg-bg py-20 md:py-24">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12 items-center">
             <div className="lg:col-span-5">
               <LabelMono number={2} text="HOW IT WORKS" />
               <h2
@@ -691,9 +694,9 @@ export function Landing() {
       </section>
 
       {/* Detection Capabilities */}
-      <section className="border-t border-hairline bg-bg py-20 md:py-28">
+      <section className="border-t border-hairline bg-bg py-20 md:py-24">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12 items-center">
             <div className="lg:col-span-5">
               <LabelMono number={3} text="DETECTION" />
               <h2
@@ -773,9 +776,9 @@ export function Landing() {
       </section>
 
       {/* Investigation Preview */}
-      <section className="border-t border-hairline bg-bg py-20 md:py-28">
+      <section className="border-t border-hairline bg-bg py-20 md:py-24">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12 items-center">
             <div className="lg:col-span-5">
               <LabelMono number={4} text="INVESTIGATION" />
               <h2
@@ -1433,7 +1436,7 @@ export function Landing() {
       </section>
 
       {/* Built for Deeper Investigations */}
-      <section className="border-t border-hairline bg-bg py-20 md:py-28">
+      <section className="border-t border-hairline bg-bg py-20 md:py-24">
         <Container>
           <div className="text-center">
             <h2
@@ -1482,7 +1485,7 @@ export function Landing() {
       </section>
 
       {/* Final CTA */}
-      <section className="border-t border-hairline bg-bg py-20 md:py-28">
+      <section className="border-t border-hairline bg-bg py-24">
         <Container>
           <div className="text-center">
             <h2
@@ -1505,12 +1508,10 @@ export function Landing() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-hairline bg-bg px-6 py-12">
+      <footer className="border-t border-hairline bg-bg px-6 pt-12 pb-8">
         <Container>
           <div className="flex items-center justify-between gap-4 mb-8">
-            <span className="font-display text-lg tracking-widest">
-              POLTERGEIST°
-            </span>
+            <Wordmark />
             <div className="flex gap-6 text-sm text-text-dim">
               <a href="#" className="hover:text-text">
                 Docs
@@ -1525,7 +1526,15 @@ export function Landing() {
                 Support
               </a>
             </div>
-            <Github size={20} className="text-text-dim" />
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Poltergeist on GitHub (opens in a new tab)"
+              className="text-text-dim hover:text-accent transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded"
+            >
+              <Github size={20} />
+            </a>
           </div>
 
           <div className="border-t border-hairline pt-8 flex items-center justify-between gap-4 text-xs text-text-dim">
