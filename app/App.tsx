@@ -6,6 +6,7 @@ import { Dashboard } from "@/rooms/Dashboard";
 import { Investigation } from "@/rooms/Investigation";
 import { Report } from "@/rooms/Report";
 import "@/styles/tokens.css";
+import "@xyflow/react/dist/style.css";
 
 function App() {
   return (

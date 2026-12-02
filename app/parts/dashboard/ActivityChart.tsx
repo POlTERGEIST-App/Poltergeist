@@ -59,6 +59,27 @@ export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
     return new Date(selectedTimeRange[1]).getTime();
   }, [selectedTimeRange]);
 
+  // Compute evenly spaced X-axis ticks (5 ticks total)
+  const xTicks = useMemo(() => {
+    if (chartData.length === 0) return [];
+    const minTime = Math.min(...chartData.map((d) => d.timestamp));
+    const maxTime = Math.max(...chartData.map((d) => d.timestamp));
+    const tickCount = 5;
+    const ticks: number[] = [];
+    for (let i = 0; i < tickCount; i++) {
+      const fraction = i / (tickCount - 1);
+      ticks.push(minTime + fraction * (maxTime - minTime));
+    }
+    return ticks;
+  }, [chartData]);
+
+  const xDomain = useMemo(() => {
+    if (chartData.length === 0) return [0, 1];
+    const minTime = Math.min(...chartData.map((d) => d.timestamp));
+    const maxTime = Math.max(...chartData.map((d) => d.timestamp));
+    return [minTime, maxTime];
+  }, [chartData]);
+
   return (
     <div className="flex flex-col gap-6" role="img" aria-label={peakLabel}>
       {/* Chart container */}
@@ -90,18 +111,22 @@ export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
               strokeWidth={1}
             />
 
-            {/* X-axis with ~6 max ticks, formatted HH:mm UTC */}
+            {/* X-axis with time-based domain and evenly spaced ticks */}
             <XAxis
-              dataKey="t"
+              dataKey="timestamp"
+              type="number"
+              domain={xDomain}
+              ticks={xTicks}
+              tickFormatter={(ms: number) =>
+                formatClock(new Date(ms).toISOString())
+              }
               tick={{
                 fontSize: 10,
                 fill: "var(--text-dim)",
                 fontFamily: "Geist Mono, monospace",
               }}
-              tickFormatter={formatClock}
               tickLine={false}
               axisLine={{ stroke: "var(--hairline)", strokeWidth: 1 }}
-              minTickGap={Math.floor((chartData.length / 6) * 50)}
             />
 
             {/* Y-axis hidden except 2 ticks */}
@@ -160,7 +185,9 @@ export function ActivityChart({ data, selectedTimeRange }: ActivityChartProps) {
                 fontSize: "11px",
                 color: "var(--text)",
               }}
-              labelFormatter={(label: string) => formatClock(label)}
+              labelFormatter={(label: number) =>
+                formatClock(new Date(label).toISOString())
+              }
               formatter={(value: number, name: string) => {
                 const displayName = name === "normal" ? "normal" : "flagged";
                 return [

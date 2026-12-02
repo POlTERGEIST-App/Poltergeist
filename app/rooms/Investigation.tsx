@@ -1,22 +1,129 @@
+import { useState, useEffect } from "react";
 import { useAnalysis } from "@/hooks/useAnalysis";
 import { EmptyState } from "@/parts/shared/EmptyState";
-import { LabelMono } from "@/parts/shared/LabelMono";
+import { FilterBar } from "@/parts/investigation/FilterBar";
+import { GhostGraph } from "@/parts/investigation/GhostGraph";
+import { ReplayBar } from "@/parts/investigation/ReplayBar";
+import { DetailsPanelFull } from "@/parts/investigation/DetailsPanelFull";
+import { FindingsListTab } from "@/parts/investigation/FindingsListTab";
 
 export function Investigation() {
-  const { result } = useAnalysis();
+  const { status, result, selectedFindingId, selectFinding } = useAnalysis();
+  const [activeTab, setActiveTab] = useState("graph");
+  const [severityFilter, setSeverityFilter] = useState<
+    "all" | "high" | "medium" | "low"
+  >("all");
+  const [ruleFilter, setRuleFilter] = useState("all");
+  const [showAll, setShowAll] = useState(false);
 
-  if (!result) {
+  // Lock page scrolling on this route
+  useEffect(() => {
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, []);
+
+  if (status !== "ready" || !result) {
     return <EmptyState />;
   }
 
+  const selectedFinding =
+    result.findings.find((f) => f.id === selectedFindingId) || null;
+
   return (
-    <div className="px-6 py-12">
-      <div className="max-w-7xl mx-auto">
-        <LabelMono number={3} text="INVESTIGATION" />
-        <p className="mt-4 text-sm text-text-dim">
-          {result.scenario} • {result.fileName || "Demo"}
-        </p>
+    <div
+      className="relative"
+      style={{
+        height: "calc(100svh - var(--topbar-h))",
+        display: "grid",
+        gridTemplateRows: "48px minmax(0, 1fr) 56px",
+        overflow: "hidden",
+      }}
+    >
+      {/* Filter Bar (48px) */}
+      <FilterBar
+        scenario={result.scenario}
+        findings={result.findings}
+        activeSeverityFilter={severityFilter}
+        onSeverityFilterChange={setSeverityFilter}
+        ruleFilter={ruleFilter}
+        onRuleFilterChange={setRuleFilter}
+        showAll={showAll}
+        onShowAllChange={setShowAll}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+      />
+
+      {/* Main content: Row 2 (flex 1) with graph/list on left, details panel on right */}
+      <div
+        className="flex overflow-hidden"
+        style={{
+          minHeight: 0,
+          display: "flex",
+          height: "100%",
+          pointerEvents: "auto",
+        }}
+      >
+        {/* Left panel: Graph or List (must have height constraint for React Flow) */}
+        <div
+          className="flex-1 min-w-0 border-r border-hairline relative"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            minHeight: 0,
+            position: "relative",
+            pointerEvents: "auto",
+          }}
+        >
+          {activeTab === "graph" ? (
+            <div style={{ position: "absolute", inset: 0 }}>
+              <GhostGraph
+                findings={result.findings}
+                graphNodes={result.graph.nodes}
+                graphEdges={result.graph.edges}
+                selectedFindingId={selectedFindingId}
+                onSelectFinding={selectFinding}
+                severityFilter={severityFilter}
+                ruleFilter={ruleFilter}
+                showAll={showAll}
+              />
+            </div>
+          ) : (
+            <FindingsListTab
+              findings={result.findings}
+              graphNodes={result.graph.nodes}
+              selectedFindingId={selectedFindingId}
+              onSelectFinding={selectFinding}
+              severityFilter={severityFilter}
+              ruleFilter={ruleFilter}
+              showAll={showAll}
+            />
+          )}
+        </div>
+
+        {/* Right panel: Details (400px fixed width) */}
+        <div
+          className="w-96 flex-shrink-0"
+          style={{ overflowY: "auto", minHeight: 0, pointerEvents: "auto" }}
+          onWheel={(e) => {
+            // Allow native scrolling in the details panel
+            e.stopPropagation();
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.pointerEvents = "auto";
+          }}
+        >
+          <DetailsPanelFull
+            finding={selectedFinding}
+            allFindings={result.findings}
+            onSelectFinding={selectFinding}
+          />
+        </div>
       </div>
+
+      {/* Replay Bar (56px, pinned to bottom) */}
+      <ReplayBar selectedFinding={selectedFinding} />
     </div>
   );
 }

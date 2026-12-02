@@ -62,10 +62,10 @@ export function Dashboard() {
 
         {/* Two-column section: Severity Ring + Activity Chart */}
         <div className="mx-auto max-w-7xl px-6 py-10 border-b border-hairline">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Severity Ring (4 cols) */}
-            <div className="lg:col-span-4 flex items-center justify-center">
-              <div className="w-full">
+            <div className="lg:col-span-4">
+              <div className="sticky top-0">
                 <LabelMono number={1} text="SEVERITY" />
                 <div className="mt-6">
                   <SeverityRing

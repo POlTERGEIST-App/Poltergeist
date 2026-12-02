@@ -20,10 +20,23 @@ export function AppShell({ children, isPaper = false }: AppShellProps) {
   }, [location]);
 
   return (
-    <div className={isPaper ? "paper-theme" : ""}>
+    <div
+      className={isPaper ? "paper-theme" : ""}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        minHeight: "100svh",
+        height: "100svh",
+      }}
+    >
       <GrainOverlay />
       <TopBar />
-      <main className="relative z-0 min-h-[calc(100vh-80px)]">{children}</main>
+      <main
+        className="relative z-0 flex-1"
+        style={{ minHeight: 0, display: "flex", flexDirection: "column" }}
+      >
+        {children}
+      </main>
     </div>
   );
 }

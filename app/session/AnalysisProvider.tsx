@@ -23,6 +23,7 @@ interface AnalysisContextType {
   result: AnalysisResult | null;
   error: ApiError | null;
   selectedFindingId: string | null;
+  highlightedIp: string | null;
   replayTime: number | null;
 
   runFile: (file: File) => void;
@@ -30,6 +31,7 @@ interface AnalysisContextType {
   reset: () => void;
   cancel: () => void;
   selectFinding: (id: string | null) => void;
+  setHighlightedIp: (ip: string | null) => void;
   setReplayTime: (ms: number | null) => void;
   retry: () => void;
 
@@ -74,6 +76,7 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>(
     null,
   );
+  const [highlightedIp, setHighlightedIp] = useState<string | null>(null);
   const [replayTime, setReplayTime] = useState<number | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -227,12 +230,14 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
     result,
     error,
     selectedFindingId,
+    highlightedIp,
     replayTime,
     runFile,
     runDemo,
     reset,
     cancel,
     selectFinding: setSelectedFindingId,
+    setHighlightedIp,
     setReplayTime,
     retry,
     findingsBySeverity,

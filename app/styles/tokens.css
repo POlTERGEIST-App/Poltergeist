@@ -16,6 +16,8 @@
   --text-ghost: #6e6b72;
   --accent: #ff9f6b;
   --accent-hot: #ff6a3d;
+  /* Frame layout */
+  --topbar-h: 64px;
 }
 
 body.paper-theme {

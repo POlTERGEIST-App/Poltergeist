@@ -22,6 +22,10 @@ Create a `.env.local` file (copy from `.env.example`) to configure:
 
 The backend is maintained separately by another team member. Frontend will switch to live backend by toggling these variables.
 
+## Credits
+
+Built with [React Flow](https://reactflow.dev) (@xyflow/react) for interactive network graph visualization.
+
 ## Folder guide
 
 | Folder             | Purpose                                                                                  |
