@@ -112,18 +112,18 @@ export function Landing() {
             {/* Hero text and buttons */}
             <div style={{ maxHeight: "48%", overflow: "visible" }}>
               <h1
-                className="font-display leading-[1.02] tracking-tighter"
+                className="font-display leading-[1.02] tracking-tighter animate-fade-up"
                 style={{ fontSize: "clamp(44px, 7vw, 104px)" }}
               >
                 <div className="text-text-ghost">Something is moving</div>
                 <div className="italic text-text">through your network.</div>
               </h1>
 
-              <p className="mt-6 font-mono text-sm text-text-dim">
+              <p className="mt-6 font-mono text-sm text-text-dim animate-fade-up delay-200">
                 Upload a log. We'll show you what's haunting it.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-wrap gap-3 animate-fade-up delay-300">
                 <button
                   onClick={scrollToUpload}
                   style={{ height: "44px" }}
@@ -169,7 +169,7 @@ export function Landing() {
 
                 {/* Card 2 - BRUTE FORCE at right 22%, top 52%, tilt +3deg */}
                 <div
-                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm pointer-events-auto"
+                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm pointer-events-auto animate-fade-up delay-500"
                   style={{
                     transform: "rotate(3deg)",
                     right: "24%",
@@ -187,7 +187,7 @@ export function Landing() {
 
                 {/* Card 3 - DATA EXFILTRATION at right 0%, top 72%, tilt +2deg */}
                 <div
-                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm pointer-events-auto"
+                  className="absolute w-[260px] hairline rounded-[20px] bg-glass p-5 border backdrop-blur-sm pointer-events-auto animate-fade-up delay-600"
                   style={{
                     transform: "rotate(2deg)",
                     right: "0%",
@@ -447,7 +447,8 @@ export function Landing() {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="hairline rounded-sm border bg-glass p-5 hover:border-accent/20 transition-all flex flex-col"
+                    className={`hairline rounded-sm border bg-glass p-5 hover:border-accent/20 transition-all flex flex-col animate-fade-up`}
+                    style={{ animationDelay: `${i * 120}ms` }}
                   >
                     <div className="flex items-center gap-2 mb-4">
                       <span className="font-mono text-sm font-medium text-text">

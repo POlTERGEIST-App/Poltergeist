@@ -49,7 +49,7 @@ export function Dashboard() {
         />
 
         {/* KPI Row */}
-        <div className="border-b border-hairline">
+        <div className="border-b border-hairline animate-fade-up delay-100">
           <div className="mx-auto max-w-7xl px-6">
             <KpiRow
               events={summary.totalEvents}
@@ -61,7 +61,7 @@ export function Dashboard() {
         </div>
 
         {/* Two-column section: Severity Ring + Activity Chart */}
-        <div className="mx-auto max-w-7xl px-6 py-10 border-b border-hairline">
+        <div className="mx-auto max-w-7xl px-6 py-10 border-b border-hairline animate-fade-up delay-200">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Severity Ring (4 cols) */}
             <div className="lg:col-span-4">

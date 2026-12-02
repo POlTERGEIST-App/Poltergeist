@@ -34,7 +34,8 @@ export function DemoScenarioCard({ name }: DemoScenarioCardProps) {
   return (
     <button
       onClick={() => runDemo(name)}
-      className="hairline flex flex-col gap-3 rounded-lg border bg-transparent p-4 transition-all hover:bg-glass"
+      className="hairline flex flex-col gap-3 rounded-lg border bg-transparent p-4 transition-all hover:bg-glass hover:border-accent/30 hover:-translate-y-0.5 active:translate-y-0"
+      style={{ transition: "background 0.2s, border-color 0.2s, transform 0.15s" }}
       aria-label={`Load ${scenario.title} demo scenario`}
     >
       <div className="flex items-center gap-2">

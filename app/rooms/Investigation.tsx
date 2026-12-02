@@ -7,6 +7,7 @@ import { GhostGraph } from "@/parts/investigation/GhostGraph";
 import { ReplayBar } from "@/parts/investigation/ReplayBar";
 import { DetailsPanelFull } from "@/parts/investigation/DetailsPanelFull";
 import { FindingsListTab } from "@/parts/investigation/FindingsListTab";
+import { ChevronDown } from "lucide-react";
 
 export function Investigation() {
   const { status, result, selectedFindingId, selectFinding } = useAnalysis();
@@ -17,6 +18,7 @@ export function Investigation() {
   >("all");
   const [ruleFilter, setRuleFilter] = useState("all");
   const [showAll, setShowAll] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   // Lock page scrolling on this route
   useEffect(() => {
@@ -25,6 +27,11 @@ export function Investigation() {
       document.documentElement.style.overflow = "";
     };
   }, []);
+
+  // Auto-open sheet on mobile when a finding is selected
+  useEffect(() => {
+    if (selectedFindingId) setSheetOpen(true);
+  }, [selectedFindingId]);
 
   // Stop replay on unmount or when result changes
   useEffect(() => {
@@ -66,26 +73,15 @@ export function Investigation() {
         onTabChange={setActiveTab}
       />
 
-      {/* Main content: Row 2 (flex 1) with graph/list on left, details panel on right */}
+      {/* Main content row */}
       <div
-        className="flex overflow-hidden"
-        style={{
-          minHeight: 0,
-          display: "flex",
-          height: "100%",
-          pointerEvents: "auto",
-        }}
+        className="overflow-hidden relative"
+        style={{ minHeight: 0, display: "flex", height: "100%", pointerEvents: "auto" }}
       >
-        {/* Left panel: Graph or List (must have height constraint for React Flow) */}
+        {/* Left panel: Graph or List */}
         <div
           className="flex-1 min-w-0 border-r border-hairline relative"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            minHeight: 0,
-            position: "relative",
-            pointerEvents: "auto",
-          }}
+          style={{ display: "flex", flexDirection: "column", minHeight: 0, position: "relative", pointerEvents: "auto" }}
         >
           {activeTab === "graph" ? (
             <div style={{ position: "absolute", inset: 0 }}>
@@ -113,17 +109,11 @@ export function Investigation() {
           )}
         </div>
 
-        {/* Right panel: Details (400px fixed width) */}
+        {/* Desktop right panel (hidden on mobile) */}
         <div
-          className="w-96 flex-shrink-0"
+          className="hidden md:block w-96 flex-shrink-0"
           style={{ overflowY: "auto", minHeight: 0, pointerEvents: "auto" }}
-          onWheel={(e) => {
-            // Allow native scrolling in the details panel
-            e.stopPropagation();
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.pointerEvents = "auto";
-          }}
+          onWheel={(e) => e.stopPropagation()}
         >
           <DetailsPanelFull
             finding={selectedFinding}
@@ -131,6 +121,53 @@ export function Investigation() {
             onSelectFinding={selectFinding}
           />
         </div>
+
+        {/* Mobile bottom sheet backdrop */}
+        {sheetOpen && (
+          <div
+            className="md:hidden fixed inset-0 z-20 bg-black/50"
+            onClick={() => setSheetOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Mobile bottom sheet */}
+        <div
+          className="md:hidden fixed left-0 right-0 bottom-14 z-30 bg-bg border-t border-hairline rounded-t-2xl"
+          style={{
+            maxHeight: "70svh",
+            transform: sheetOpen ? "translateY(0)" : "translateY(100%)",
+            transition: "transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1)",
+            overflowY: "auto",
+          }}
+        >
+          {/* Drag handle + close */}
+          <div className="sticky top-0 bg-bg border-b border-hairline flex items-center justify-between px-4 py-3">
+            <div className="mx-auto w-10 h-1 rounded-full bg-hairline" />
+            <button
+              onClick={() => setSheetOpen(false)}
+              className="ml-auto p-1 hover:bg-glass rounded transition-colors"
+              aria-label="Close details"
+            >
+              <ChevronDown size={16} className="text-text-dim" />
+            </button>
+          </div>
+          <DetailsPanelFull
+            finding={selectedFinding}
+            allFindings={result.findings}
+            onSelectFinding={selectFinding}
+          />
+        </div>
+
+        {/* Mobile "tap to open details" pill when a finding is selected */}
+        {selectedFinding && !sheetOpen && (
+          <button
+            className="md:hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-full bg-accent px-5 py-2 font-mono text-xs font-medium text-bg shadow-lg animate-slide-in-up"
+            onClick={() => setSheetOpen(true)}
+          >
+            View finding details ↑
+          </button>
+        )}
       </div>
 
       {/* Replay Bar (56px, pinned to bottom) */}
