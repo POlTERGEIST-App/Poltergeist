@@ -18,6 +18,12 @@ import { parseAnalysisResult } from "@/bridge/guards";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
+export interface ReplayState {
+  status: "off" | "playing" | "paused" | "ended";
+  speed: 1 | 2 | 4;
+  follow: boolean;
+}
+
 interface AnalysisContextType {
   status: Status;
   result: AnalysisResult | null;
@@ -25,6 +31,7 @@ interface AnalysisContextType {
   selectedFindingId: string | null;
   highlightedIp: string | null;
   replayTime: number | null;
+  replay: ReplayState;
 
   runFile: (file: File) => void;
   runDemo: (name: ScenarioName) => void;
@@ -34,6 +41,14 @@ interface AnalysisContextType {
   setHighlightedIp: (ip: string | null) => void;
   setReplayTime: (ms: number | null) => void;
   retry: () => void;
+
+  startReplay: () => void;
+  pauseReplay: () => void;
+  resumeReplay: () => void;
+  seekReplay: (ms: number) => void;
+  setReplaySpeed: (speed: 1 | 2 | 4) => void;
+  toggleFollow: () => void;
+  stopReplay: () => void;
 
   findingsBySeverity: Finding[];
   selectedFinding: Finding | null;
@@ -78,6 +93,11 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
   );
   const [highlightedIp, setHighlightedIp] = useState<string | null>(null);
   const [replayTime, setReplayTime] = useState<number | null>(null);
+  const [replay, setReplay] = useState<ReplayState>({
+    status: "off",
+    speed: 1,
+    follow: true,
+  });
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const lastRequestRef = useRef<LastRequest | null>(null);
@@ -93,6 +113,7 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
       setStatus("loading");
       setError(null);
       setReplayTime(null);
+      setReplay({ status: "off", speed: 1, follow: true });
 
       lastRequestRef.current = { type, file, scenarioName: name };
 
@@ -172,6 +193,7 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
     setError(null);
     setSelectedFindingId(null);
     setReplayTime(null);
+    setReplay({ status: "off", speed: 1, follow: true });
     lastRequestRef.current = null;
   }, []);
 
@@ -225,6 +247,66 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
       }
     : null;
 
+  // Detect replay reaching the end
+  useEffect(() => {
+    if (
+      replay.status === "playing" &&
+      replayTime !== null &&
+      timeBounds &&
+      replayTime >= timeBounds.end
+    ) {
+      setReplay((prev) => ({ ...prev, status: "ended" }));
+    }
+  }, [replay.status, replayTime, timeBounds]);
+
+  // Replay actions
+  const startReplay = useCallback(() => {
+    if (!timeBounds) return;
+    setReplay((prev) => ({ ...prev, status: "playing" }));
+    setReplayTime(timeBounds.start);
+  }, [timeBounds]);
+
+  const pauseReplay = useCallback(() => {
+    setReplay((prev) => ({ ...prev, status: "paused" }));
+  }, []);
+
+  const resumeReplay = useCallback(() => {
+    setReplay((prev) => ({
+      ...prev,
+      status:
+        prev.status === "ended"
+          ? "playing"
+          : prev.status === "paused"
+            ? "playing"
+            : prev.status,
+    }));
+  }, []);
+
+  const seekReplay = useCallback(
+    (ms: number) => {
+      if (!timeBounds) return;
+      const clamped = Math.max(timeBounds.start, Math.min(ms, timeBounds.end));
+      setReplayTime(clamped);
+      if (replay.status === "off") {
+        setReplay((prev) => ({ ...prev, status: "paused" }));
+      }
+    },
+    [timeBounds, replay.status],
+  );
+
+  const setReplaySpeed = useCallback((speed: 1 | 2 | 4) => {
+    setReplay((prev) => ({ ...prev, speed }));
+  }, []);
+
+  const toggleFollow = useCallback(() => {
+    setReplay((prev) => ({ ...prev, follow: !prev.follow }));
+  }, []);
+
+  const stopReplay = useCallback(() => {
+    setReplay({ status: "off", speed: 1, follow: true });
+    setReplayTime(null);
+  }, []);
+
   const value: AnalysisContextType = {
     status,
     result,
@@ -232,6 +314,7 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
     selectedFindingId,
     highlightedIp,
     replayTime,
+    replay,
     runFile,
     runDemo,
     reset,
@@ -240,6 +323,13 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
     setHighlightedIp,
     setReplayTime,
     retry,
+    startReplay,
+    pauseReplay,
+    resumeReplay,
+    seekReplay,
+    setReplaySpeed,
+    toggleFollow,
+    stopReplay,
     findingsBySeverity,
     selectedFinding,
     timeBounds,

@@ -40,6 +40,21 @@ export function formatClockSeconds(isoString: string): string {
 }
 
 /**
+ * Format epoch milliseconds to HH:mm:ss UTC
+ * @param ms Epoch milliseconds
+ * @returns "02:28:00"
+ */
+export function formatEpochSeconds(ms: number): string {
+  const date = new Date(ms);
+  return formatWithUTC(date, {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+}
+
+/**
  * Format ISO date to "D MMM YYYY" UTC
  * @param isoString ISO 8601 datetime string
  * @returns "26 Nov 2026"

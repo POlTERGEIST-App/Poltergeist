@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useAnalysis } from "@/hooks/useAnalysis";
+import { AnalysisContext } from "@/session/AnalysisProvider";
 import { EmptyState } from "@/parts/shared/EmptyState";
 import { FilterBar } from "@/parts/investigation/FilterBar";
 import { GhostGraph } from "@/parts/investigation/GhostGraph";
@@ -9,6 +10,7 @@ import { FindingsListTab } from "@/parts/investigation/FindingsListTab";
 
 export function Investigation() {
   const { status, result, selectedFindingId, selectFinding } = useAnalysis();
+  const ctx = useContext(AnalysisContext);
   const [activeTab, setActiveTab] = useState("graph");
   const [severityFilter, setSeverityFilter] = useState<
     "all" | "high" | "medium" | "low"
@@ -23,6 +25,15 @@ export function Investigation() {
       document.documentElement.style.overflow = "";
     };
   }, []);
+
+  // Stop replay on unmount or when result changes
+  useEffect(() => {
+    return () => {
+      if (ctx) {
+        ctx.stopReplay();
+      }
+    };
+  }, [ctx, result?.scenario]);
 
   if (status !== "ready" || !result) {
     return <EmptyState />;
@@ -123,7 +134,7 @@ export function Investigation() {
       </div>
 
       {/* Replay Bar (56px, pinned to bottom) */}
-      <ReplayBar selectedFinding={selectedFinding} />
+      <ReplayBar />
     </div>
   );
 }
