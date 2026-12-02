@@ -10,12 +10,14 @@ import {
   EdgeTypes,
   ReactFlowProvider,
 } from "@xyflow/react";
-import { useEffect, useCallback, useMemo } from "react";
+import { useEffect, useCallback, useMemo, useContext } from "react";
 import {
   Finding,
   GraphNode as ContractGraphNode,
   GraphEdge as ContractGraphEdge,
 } from "@/contract";
+import { AnalysisContext } from "@/session/AnalysisProvider";
+import { useReplay } from "@/hooks/useReplay";
 import { GhostNode } from "./GhostNode";
 import { GhostEdge } from "./GhostEdge";
 import { RadarRingsBackground } from "./RadarRingsBackground";
@@ -57,6 +59,9 @@ function GhostGraphInner({
   showAll,
 }: GhostGraphProps) {
   const { fitView } = useReactFlow();
+  const ctx = useContext(AnalysisContext);
+  const { replayTime, replay } = ctx || {};
+  const { getRevealedIds } = useReplay();
 
   // Build node IDs → finding mapping for quick lookup
   const findingByIp = useMemo(() => {
@@ -96,9 +101,21 @@ function GhostGraphInner({
     );
   }, [graphNodes, graphEdges, pos]);
 
-  // Compute visibility based on filters
+  // Compute visibility based on filters AND replay
   const visibleNodeIds = useMemo(() => {
     const visible = new Set<string>();
+
+    // During replay: use getRevealedIds
+    if (
+      replayTime !== null &&
+      replayTime !== undefined &&
+      replay?.status !== "off"
+    ) {
+      const revealed = getRevealedIds(replayTime);
+      return revealed.nodes;
+    }
+
+    // Normal mode: use filter logic
     graphNodes.forEach((n) => {
       const finding = findingByIp.get(n.id);
 
@@ -134,7 +151,17 @@ function GhostGraphInner({
       visible.add(n.id);
     });
     return visible;
-  }, [graphNodes, findings, findingByIp, severityFilter, ruleFilter, showAll]);
+  }, [
+    graphNodes,
+    findings,
+    findingByIp,
+    severityFilter,
+    ruleFilter,
+    showAll,
+    replayTime,
+    replay?.status,
+    getRevealedIds,
+  ]);
 
   const visibleEdgeIds = useMemo(() => {
     const visible = new Set<string>();
