@@ -1,0 +1,317 @@
+{
+  "scenario": "brute_force",
+  "generatedAt": "2026-11-26T10:45:00Z",
+  "summary": {
+    "totalEvents": 1876,
+    "flaggedEvents": 1240,
+    "uniqueIps": 5,
+    "severity": {
+      "high": 1,
+      "medium": 1,
+      "low": 0
+    },
+    "startTime": "2026-11-26T10:12:00Z",
+    "endTime": "2026-11-26T10:42:00Z"
+  },
+  "findings": [
+    {
+      "id": "finding_bf_001",
+      "rule": "brute_force",
+      "severity": "high",
+      "ips": [
+        "10.0.0.7"
+      ],
+      "observed": 1240,
+      "threshold": 50,
+      "timeRange": [
+        "2026-11-26T10:12:00Z",
+        "2026-11-26T10:27:00Z"
+      ],
+      "reason": "1,240 failed SSH login attempts from single source in 15 minutes",
+      "narrative": "Starting at 10:12, 10.0.0.7 launched a credential-guessing attack against 192.168.1.1 on port 22 (SSH). Over 15 minutes, it made 1,240 failed login attempts, suggesting automated password-spraying or brute-force behavior. The consistent failure status and high frequency are strong indicators of an ongoing attack.",
+      "evidence": [
+        {
+          "time": "2026-11-26T10:12:00Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        },
+        {
+          "time": "2026-11-26T10:12:05Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        },
+        {
+          "time": "2026-11-26T10:13:10Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        },
+        {
+          "time": "2026-11-26T10:14:20Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        },
+        {
+          "time": "2026-11-26T10:16:30Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        },
+        {
+          "time": "2026-11-26T10:20:45Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        },
+        {
+          "time": "2026-11-26T10:24:00Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        },
+        {
+          "time": "2026-11-26T10:26:15Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        },
+        {
+          "time": "2026-11-26T10:27:00Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        },
+        {
+          "time": "2026-11-26T10:27:00Z",
+          "src": "10.0.0.7",
+          "dst": "192.168.1.1",
+          "port": 22,
+          "status": "failed"
+        }
+      ],
+      "evidenceTotal": 1240
+    },
+    {
+      "id": "finding_bf_002",
+      "rule": "connection_burst",
+      "severity": "medium",
+      "ips": [
+        "10.0.0.11"
+      ],
+      "observed": 420,
+      "threshold": 100,
+      "timeRange": [
+        "2026-11-26T10:30:00Z",
+        "2026-11-26T10:35:00Z"
+      ],
+      "reason": "Single host made 420 outbound connections in 5 minutes",
+      "narrative": "At 10:30, 10.0.0.11 began initiating numerous connections across the network. Within 5 minutes, 420 connection attempts were recorded, all to port 445 (SMB). This pattern could indicate scanning or propagation behavior.",
+      "evidence": [
+        {
+          "time": "2026-11-26T10:30:00Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.60",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T10:30:12Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.61",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T10:31:24Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.62",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T10:32:36Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.63",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T10:33:48Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.64",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T10:34:00Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.65",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T10:34:12Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.66",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T10:35:00Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.67",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T10:35:00Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.68",
+          "port": 445,
+          "status": "ok"
+        },
+        {
+          "time": "2026-11-26T10:35:00Z",
+          "src": "10.0.0.11",
+          "dst": "192.168.1.69",
+          "port": 445,
+          "status": "ok"
+        }
+      ],
+      "evidenceTotal": 420
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "10.0.0.7",
+        "flagged": true,
+        "firstSeen": "2026-11-26T10:12:00Z"
+      },
+      {
+        "id": "192.168.1.1",
+        "flagged": false,
+        "firstSeen": "2026-11-26T10:12:00Z"
+      },
+      {
+        "id": "10.0.0.11",
+        "flagged": true,
+        "firstSeen": "2026-11-26T10:30:00Z"
+      },
+      {
+        "id": "192.168.1.60",
+        "flagged": false,
+        "firstSeen": "2026-11-26T10:30:00Z"
+      },
+      {
+        "id": "192.168.1.65",
+        "flagged": false,
+        "firstSeen": "2026-11-26T10:34:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge_bf_001",
+        "source": "10.0.0.7",
+        "target": "192.168.1.1",
+        "count": 1240,
+        "flagged": true,
+        "firstSeen": "2026-11-26T10:12:00Z"
+      },
+      {
+        "id": "edge_bf_002",
+        "source": "10.0.0.11",
+        "target": "192.168.1.60",
+        "count": 420,
+        "flagged": true,
+        "firstSeen": "2026-11-26T10:30:00Z"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": "2026-11-26T10:12:00Z",
+      "ip": "10.0.0.7",
+      "findingId": "finding_bf_001"
+    },
+    {
+      "t": "2026-11-26T10:30:00Z",
+      "ip": "10.0.0.11",
+      "findingId": "finding_bf_002"
+    }
+  ],
+  "activity": [
+    {
+      "t": "2026-11-26T10:12:00Z",
+      "normal": 30,
+      "flagged": 1240
+    },
+    {
+      "t": "2026-11-26T10:13:00Z",
+      "normal": 25,
+      "flagged": 1210
+    },
+    {
+      "t": "2026-11-26T10:14:00Z",
+      "normal": 28,
+      "flagged": 1200
+    },
+    {
+      "t": "2026-11-26T10:15:00Z",
+      "normal": 32,
+      "flagged": 1190
+    },
+    {
+      "t": "2026-11-26T10:16:00Z",
+      "normal": 35,
+      "flagged": 1180
+    },
+    {
+      "t": "2026-11-26T10:20:00Z",
+      "normal": 40,
+      "flagged": 1150
+    },
+    {
+      "t": "2026-11-26T10:24:00Z",
+      "normal": 45,
+      "flagged": 1120
+    },
+    {
+      "t": "2026-11-26T10:27:00Z",
+      "normal": 100,
+      "flagged": 0
+    },
+    {
+      "t": "2026-11-26T10:30:00Z",
+      "normal": 50,
+      "flagged": 410
+    },
+    {
+      "t": "2026-11-26T10:32:00Z",
+      "normal": 55,
+      "flagged": 400
+    },
+    {
+      "t": "2026-11-26T10:34:00Z",
+      "normal": 60,
+      "flagged": 390
+    },
+    {
+      "t": "2026-11-26T10:36:00Z",
+      "normal": 150,
+      "flagged": 0
+    }
+  ]
+}
