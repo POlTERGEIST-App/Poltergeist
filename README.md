@@ -2,7 +2,7 @@
 
 Find the ghost in your network. A browser-based network log analysis and visualization tool.
 
-![POLTERGEIST Landing Hero](./app/assets/images/hero-section.png)
+![POLTERGEIST Landing Hero](./app/assets/images/poltergeist-logo.png)
 
 ## Development
 
