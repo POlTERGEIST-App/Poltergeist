@@ -2,7 +2,6 @@
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Stellar](https://img.shields.io/badge/Stellar-Network-7D00FF)](https://stellar.org)
-[![Drips Wave](https://img.shields.io/badge/Drips-Wave-00D1FF)](https://www.drips.network/wave/stellar)
 [![Tests](https://img.shields.io/badge/tests-passing-brightgreen)]()
 
 **Find the ghost in your network.** A defensive forensics tool for Stellar transaction logs and account histories. Upload CSV/JSON logs or query Stellar accounts via Horizon, receive AI-analyzed findings (port scans, brute force, payment bursts, dusting, fanout patterns), visualize suspicious activity in an interactive graph, replay attack timelines, and generate printable incident reports.
@@ -209,32 +208,24 @@ npm run test:coverage       # Coverage report
 
 ## Contributing
 
-We welcome contributions from the Stellar and Drips community! 
+
 
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines
 2. Check [open issues](https://github.com/Poltergeist-Team/poltergeist/issues) for tasks labeled `good-first-issue`, `frontend`, `backend`, `smart-contract`
 3. Fork, branch, commit, push, and open a PR
 4. All PRs require passing tests and maintainer approval
 
-### Drips Wave Contributors
 
-This repo participates in the [Drips Network Stellar Wave Program](https://www.drips.network/wave/stellar). Contributors can apply to work on labeled issues and earn rewards for merged PRs.
 
 ---
 
-## Maintainers
 
-| Maintainer | Role | Contact |
-|------------|------|---------|
-| [@k-deejah](https://github.com/k-deejah) | Lead Developer | Telegram: @kdeejah |
 
 ---
 
 ## Community
 
 - **Discussions**: [GitHub Discussions](https://github.com/Poltergeist-Team/poltergeist/discussions)
-- **Issues**: [Issue Tracker](https://github.com/Poltergeist-Team/poltergeist/issues)
-- **Drips Wave**: [Stellar Wave Program](https://www.drips.network/wave/stellar/repos)
 
 ---
 
@@ -242,7 +233,7 @@ This repo participates in the [Drips Network Stellar Wave Program](https://www.d
 
 - [Stellar Developers](https://developers.stellar.org/)
 - [Soroban Smart Contracts](https://soroban.stellar.org/)
-- [Stellar Wave | Drips](https://www.drips.network/wave/stellar)
+
 - [React Flow Docs](https://reactflow.dev/)
 
 ---
