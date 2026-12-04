@@ -272,9 +272,8 @@ This repo participates in the **Drips Network Stellar Wave Program**. Contributo
 
 - **GitHub Discussions**: [Ask a question](https://github.com/Poltergeist-Team/poltergeist/discussions)
 - **Issue tracker**: [Report a bug](https://github.com/Poltergeist-Team/poltergeist/issues/new)
-- **Maintainer**: Telegram @kdeejah
-- **Drips Wave**: [Program FAQ](https://www.drips.network/wave/stellar)
-
+- **Maintainer**: Telegram @kdeejah , @bamford
+https://github.com/Poltergeist-Team/ghostledger-contract.git
 ---
 
-Thank you for contributing to Poltergeist! 🎉
+Thank you for contributing to Poltergeist! 
