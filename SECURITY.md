@@ -165,4 +165,4 @@ We commit to:
 
 ---
 
-Thank you for helping keep Poltergeist secure! 🔒
+Thank you for helping keep Poltergeist secure! 
