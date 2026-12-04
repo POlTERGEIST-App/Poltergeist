@@ -82,3 +82,29 @@ Built with [React Flow](https://reactflow.dev) (@xyflow/react) for interactive n
 - **Respects motion:** prefers-reduced-motion disables animations, grain overlay, typewriter effects
 - **Build:** TypeScript strict mode passes, zero `any` types, build produces 214KB (gzipped 65KB)
 - **Tests:** 10/10 core tests pass (guards + client validation)
+
+
+## Stellar account analysis
+
+POLTERGEIST can analyse a Stellar account directly (no file upload). The frontend shows a Stellar input card on the landing page and a stellar_demo scenario. The backend (maintained separately) reads Horizon public data, never touches keys, and applies 5 Stellar-specific rules.
+
+### Stellar features (frontend)
+
+- **StellarAccountInput:** accepts G… addresses (56 chars), testnet/mainnet toggle, inline validation with `isStellarAddress`
+- **stellar_demo fixture:** 9 synthetic accounts (`GDEMOAAA…` through `GDEMOIII…`, all valid base32), 42 operations, 3 findings (dusting/payment_burst/round_trip)
+- **UI adaptations:** evidence tables switch columns by `source.kind` (TIME|FROM|TO|ACTION|AMOUNT|STATUS vs TIME|SOURCE|DESTINATION|PORT|STATUS), txHash→Horizon explorer links, ACCOUNTS vs IPS headers, address shortening (GDEM…AAAA) with copy button
+- **Contract extensions:** `RuleId` += stellar rules (payment_burst, dusting, account_fanout, round_trip, large_transfer); `EvidenceRow.port` optional, new optional `action`/`asset`/`amount`/`txHash`; `AnalysisResult.source` (kind, network, account, scannedOperations, truncated); new `ApiErrorCode` (INVALID_INPUT, UPSTREAM)
+- **Footnote:** "Findings are indicators, not confirmed wrongdoing. On-chain activity is public data."
+
+### Backend endpoints (for backend maintainer)
+
+- **POST /analyze/stellar** `{"account": "G…", "network": "testnet" | "mainnet"}` → `AnalysisResult` with `source.kind: "stellar"`
+- **GET /demo/stellar_demo** → returns the canned stellar_demo fixture
+- Read-only Horizon scan (`/accounts/{id}/operations`), 5 pages max (1,000 operations), newest first, `include_failed=true`
+- Error mapping: 422/404 → INVALID_INPUT (show server `detail`), 429/502/503/504 → UPSTREAM (retry button)
+- Rules: payment_burst (≥30 in 5 min), dusting (≥20 recipients in 1 h), account_fanout (≥10 create_account in 1 h), round_trip (≥5 in 1 h), large_transfer (>10× median). Thresholds tunable; narratives stay hedged ("pattern consistent with…", never "attacker").
+- See `docs/API_CONTRACT.md` and `docs/BACKEND_GUIDE.md` for full Horizon mapping, evidence row structure, and error handling.
+
+### Stellar angle vs existing tools
+
+A read-only service already exists that screens Stellar accounts via Horizon and Soroban contract events. Our angle is the **investigation experience** (timeline replay, graph, plain-language story, printable report), not a risk score. We do not copy its rules. This work also sets the foundation for a later `stellar-trace` repo, since the fetch and normalize logic can be extracted.

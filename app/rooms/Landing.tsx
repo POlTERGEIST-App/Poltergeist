@@ -7,6 +7,7 @@ import { Wordmark } from "@/parts/frame/Wordmark";
 import { GITHUB_URL } from "@/links";
 import { Dropzone } from "@/parts/upload/Dropzone";
 import { DemoScenarioCard } from "@/parts/upload/DemoScenarioCard";
+import { StellarAccountInput } from "@/parts/upload/StellarAccountInput";
 import { SchemaDrawer } from "@/parts/shared/SchemaDrawer";
 import { ErrorCard } from "@/parts/shared/ErrorCard";
 import { SummoningOverlay } from "@/parts/upload/SummoningOverlay";
@@ -371,7 +372,7 @@ export function Landing() {
               )}
             </div>
 
-            {/* Demo cards - columns 9-12 */}
+            {/* Demo cards + Stellar input - columns 9-12 */}
             <div className="lg:col-span-4 space-y-4">
               <div className="font-mono text-xs text-text-dim uppercase tracking-widest">
                 OR SUMMON A DEMO*
@@ -380,7 +381,13 @@ export function Landing() {
                 <DemoScenarioCard name="port_scan" />
                 <DemoScenarioCard name="brute_force" />
                 <DemoScenarioCard name="data_exfiltration" />
+                <DemoScenarioCard name="stellar_demo" />
               </div>
+
+              <div className="font-mono text-xs text-text-dim uppercase tracking-widest mt-8">
+                OR ANALYSE A STELLAR ACCOUNT*
+              </div>
+              <StellarAccountInput />
             </div>
           </div>
 
