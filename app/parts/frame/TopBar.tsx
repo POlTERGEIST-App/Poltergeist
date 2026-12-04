@@ -84,6 +84,7 @@ export function TopBar() {
           transform: menuOpen ? "translateX(0)" : "translateX(100%)",
           transition: "transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1)",
           paddingTop: "var(--topbar-h)",
+          visibility: menuOpen ? "visible" : "hidden",
         }}
         aria-label="Mobile navigation"
       >

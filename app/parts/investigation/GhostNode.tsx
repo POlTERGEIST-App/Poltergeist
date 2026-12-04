@@ -1,5 +1,6 @@
 import { memo, useState } from "react";
 import { Handle, Position, NodeProps } from "@xyflow/react";
+import { formatAddress } from "@/format";
 
 interface GhostNodeData {
   ip: string;
@@ -28,6 +29,7 @@ export const GhostNode = memo(
       zoom = 1,
     } = nodeData || {};
     const [showLabel, setShowLabel] = useState(false);
+    const shortIp = formatAddress(ip);
 
     const shouldShowLabel = showLabel || isSelected || selected;
 
@@ -112,8 +114,9 @@ export const GhostNode = memo(
           <div
             className="absolute top-full mt-1 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-xs text-text pointer-events-none"
             style={{ fontSize: "10px", letterSpacing: "0.08em" }}
+            title={ip}
           >
-            {ip}
+            {shortIp}
           </div>
 
           <style>{`
@@ -164,8 +167,9 @@ export const GhostNode = memo(
           <div
             className="absolute top-full mt-1 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-xs text-text pointer-events-none"
             style={{ fontSize: "10px", letterSpacing: "0.08em" }}
+            title={ip}
           >
-            {ip}
+            {shortIp}
           </div>
         )}
       </div>

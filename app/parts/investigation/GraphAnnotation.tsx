@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { formatAddress } from "@/format";
 
 interface GraphAnnotationProps {
   x: number;
@@ -67,7 +68,7 @@ export function GraphAnnotation({
           pointerEvents: "none",
         }}
       >
-        {ip}
+        {formatAddress(ip)}
         {" · "}
         {rule}
         {"* · "}

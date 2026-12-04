@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { Finding, Severity, EvidenceRow } from "@/contract";
+import { Finding, EvidenceRow } from "@/contract";
 import { SeverityBadge } from "@/parts/shared/SeverityBadge";
 import { LabelMono } from "@/parts/shared/LabelMono";
 import { NodeLabel } from "@/parts/shared/NodeLabel";
@@ -25,6 +24,12 @@ type SeverityFilter = "all" | "high" | "medium" | "low";
 
 const GRID_COLS = "grid-cols-[60px_1fr_1fr_1fr]";
 
+function horizonBase(network: "testnet" | "mainnet"): string {
+  return network === "mainnet"
+    ? "https://horizon.stellar.org/transactions"
+    : "https://horizon-testnet.stellar.org/transactions";
+}
+
 function EvidenceTable({
   evidence,
   isStellar,
@@ -34,10 +39,7 @@ function EvidenceTable({
   isStellar: boolean;
   stellarNetwork?: "testnet" | "mainnet";
 }) {
-  const horizonBase =
-    stellarNetwork === "mainnet"
-      ? "https://horizon.stellar.org/transactions"
-      : "https://horizon-testnet.stellar.org/transactions";
+  const base = horizonBase(stellarNetwork);
 
   if (isStellar) {
     return (
@@ -58,10 +60,10 @@ function EvidenceTable({
               <td className="py-2 text-text">
                 {row.txHash ? (
                   <a
-                    href={`${horizonBase}/${row.txHash}`}
+                    href={`${base}/${row.txHash}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 hover:text-accent transition-colors"
+                    className="inline-flex items-center gap-1 hover:text-accent transition-colors"
                   >
                     {formatClockSeconds(row.time)}
                     <ExternalLink size={10} />
@@ -110,26 +112,12 @@ function EvidenceTable({
   );
 }
 
-interface FindingsListProps {
-  findings: Finding[];
-  selectedFindingId: string | null;
-  onSelectFinding: (id: string) => void;
-  isStellar?: boolean;
-  stellarNetwork?: "testnet" | "mainnet";
-}
-
-type SeverityFilter = "all" | "high" | "medium" | "low";
-
-const GRID_COLS = "grid-cols-[60px_1fr_1fr_1fr]";
-
 export function FindingsList({
   findings,
   selectedFindingId,
-  onSelectFinding,
   isStellar = false,
   stellarNetwork = "testnet",
 }: FindingsListProps) {
-  const navigate = useNavigate();
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
 
   // Default to expanding the highest severity finding
@@ -139,7 +127,7 @@ export function FindingsList({
   }, [findings]);
 
   const [expandedId, setExpandedId] = useState<string | null>(
-    defaultExpandedId,
+    selectedFindingId ?? defaultExpandedId,
   );
 
   // Filter findings
@@ -147,11 +135,6 @@ export function FindingsList({
     if (severityFilter === "all") return true;
     return f.severity === severityFilter;
   });
-
-  const handleOpen = (id: string) => {
-    onSelectFinding(id);
-    navigate("/investigate");
-  };
 
   const toggleExpanded = (id: string) => {
     setExpandedId(expandedId === id ? null : id);
@@ -217,7 +200,9 @@ export function FindingsList({
         >
           <div className="whitespace-nowrap">SEVERITY</div>
           <div className="whitespace-nowrap">RULE</div>
-          <div className="whitespace-nowrap">IPS</div>
+          <div className="whitespace-nowrap">
+            {isStellar ? "ACCOUNTS" : "IPS"}
+          </div>
           <div className="whitespace-nowrap">OBSERVED / LIMIT</div>
         </div>
       </div>
@@ -226,10 +211,10 @@ export function FindingsList({
       <div className="flex flex-col divide-y divide-hairline">
         {filtered.map((finding) => {
           const isExpanded = expandedId === finding.id;
-          const ipsDisplay =
-            finding.ips.length > 2
-              ? `${finding.ips.slice(0, 2).join(", ")} +${finding.ips.length - 2}`
-              : finding.ips.join(", ");
+          const showCount = finding.ips.length > 2;
+          const visibleIps = showCount
+            ? finding.ips.slice(0, 2)
+            : finding.ips;
 
           const whenText = `${formatRange(finding.timeRange[0], finding.timeRange[1])} · ${formatDate(finding.timeRange[0])}`;
           const narrativeQuoted = convertQuotes(finding.narrative);
@@ -274,9 +259,15 @@ export function FindingsList({
                     {RULE_LABELS[finding.rule]}
                   </div>
 
-                  {/* IPs */}
+                  {/* IPs / Accounts */}
                   <div className="font-mono text-sm text-text-dim truncate">
-                    {ipsDisplay}
+                    {visibleIps.map((ip, i) => (
+                      <span key={ip}>
+                        {i > 0 && ", "}
+                        <NodeLabel id={ip} />
+                      </span>
+                    ))}
+                    {showCount && ` +${finding.ips.length - 2}`}
                   </div>
 
                   {/* Observed / Threshold */}
@@ -302,11 +293,13 @@ export function FindingsList({
 
                     <div>
                       <div className="font-mono text-xs text-text-dim uppercase mb-2">
-                        WHICH IPS
+                        {isStellar ? "WHICH ACCOUNTS" : "WHICH IPS"}
                       </div>
                       <div className="font-mono text-xs text-text space-y-1">
                         {finding.ips.map((ip) => (
-                          <div key={ip}>{ip}</div>
+                          <div key={ip}>
+                            <NodeLabel id={ip} showCopy />
+                          </div>
                         ))}
                       </div>
                     </div>
@@ -326,36 +319,11 @@ export function FindingsList({
                     <div className="font-mono text-xs text-text-dim uppercase mb-3">
                       EVIDENCE
                     </div>
-                    <table className="w-full font-mono text-xs">
-                      <thead>
-                        <tr className="border-b border-hairline">
-                          <th className="text-left pb-2 text-text-dim">TIME</th>
-                          <th className="text-left pb-2 text-text-dim">
-                            SOURCE
-                          </th>
-                          <th className="text-left pb-2 text-text-dim">
-                            DESTINATION
-                          </th>
-                          <th className="text-left pb-2 text-text-dim">PORT</th>
-                          <th className="text-left pb-2 text-text-dim">
-                            STATUS
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {finding.evidence.slice(0, 5).map((row, idx) => (
-                          <tr key={idx} className="border-b border-hairline">
-                            <td className="py-2 text-text">
-                              {formatClockSeconds(row.time)}
-                            </td>
-                            <td className="py-2 text-text">{row.src}</td>
-                            <td className="py-2 text-text">{row.dst}</td>
-                            <td className="py-2 text-text">{row.port}</td>
-                            <td className="py-2 text-text-dim">{row.status}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <EvidenceTable
+                      evidence={finding.evidence}
+                      isStellar={isStellar}
+                      stellarNetwork={stellarNetwork}
+                    />
                     <div className="mt-2 font-mono text-xs text-text-dim">
                       {finding.evidenceTotal} rows in total
                     </div>

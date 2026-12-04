@@ -1,5 +1,6 @@
 import { Finding, GraphNode } from "@/contract";
 import { SeverityBadge } from "@/parts/shared/SeverityBadge";
+import { NodeLabel } from "@/parts/shared/NodeLabel";
 import { RULE_LABELS } from "@/parts/dashboard/ruleLabels";
 import { formatClock } from "@/format";
 
@@ -11,6 +12,7 @@ interface FindingsListTabProps {
   severityFilter: "all" | "high" | "medium" | "low";
   ruleFilter: string;
   showAll: boolean;
+  isStellar?: boolean;
 }
 
 /**
@@ -25,6 +27,7 @@ export function FindingsListTab({
   severityFilter,
   ruleFilter,
   showAll,
+  isStellar = false,
 }: FindingsListTabProps) {
   // Filter findings based on current filters
   const filteredFindings = findings.filter((f) => {
@@ -83,7 +86,7 @@ export function FindingsListTab({
         >
           <div>Severity</div>
           <div>Rule</div>
-          <div>IPs</div>
+          <div>{isStellar ? "Accounts" : "IPs"}</div>
           <div>Observed / Limit</div>
         </div>
 
@@ -124,7 +127,7 @@ export function FindingsListTab({
           className="flex-shrink-0 grid gap-px font-mono text-xs text-text-dim uppercase px-4 py-2 border-b border-hairline"
           style={{ gridTemplateColumns: "1fr 100px 100px 150px" }}
         >
-          <div>IP</div>
+          <div>{isStellar ? "Account" : "IP"}</div>
           <div>Status</div>
           <div>Connections</div>
           <div>First Seen</div>
@@ -137,7 +140,7 @@ export function FindingsListTab({
               className="grid gap-px font-mono text-sm text-text px-4 py-2 border-b border-hairline hover:bg-glass/50 transition-colors"
               style={{ gridTemplateColumns: "1fr 100px 100px 150px" }}
             >
-              <div>{ip.ip}</div>
+              <div><NodeLabel id={ip.ip} showCopy={isStellar} /></div>
               <div className="flex items-center gap-2">
                 {ip.flagged ? (
                   <>

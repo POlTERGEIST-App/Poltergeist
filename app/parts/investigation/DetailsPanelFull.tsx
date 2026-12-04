@@ -1,14 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import { Finding } from "@/contract";
 import { SeverityBadge } from "@/parts/shared/SeverityBadge";
+import { NodeLabel } from "@/parts/shared/NodeLabel";
 import { RULE_LABELS } from "@/parts/dashboard/ruleLabels";
-import { formatClock } from "@/format";
+import { formatClock, formatClockSeconds } from "@/format";
+import { ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 interface DetailsPanelFullProps {
   finding: Finding | null;
   allFindings: Finding[];
   onSelectFinding: (id: string) => void;
+  isStellar?: boolean;
+  stellarNetwork?: "testnet" | "mainnet";
 }
 
 /**
@@ -25,6 +29,8 @@ export function DetailsPanelFull({
   finding,
   allFindings,
   onSelectFinding,
+  isStellar = false,
+  stellarNetwork = "testnet",
 }: DetailsPanelFullProps) {
   const navigate = useNavigate();
   const [displayedText, setDisplayedText] = useState("");
@@ -132,8 +138,16 @@ export function DetailsPanelFull({
       <div className="flex-shrink-0 px-6 py-4 border-b border-hairline">
         <div className="grid grid-cols-2 gap-6 font-mono text-xs">
           <div>
-            <div className="text-text-dim uppercase mb-1">IP(s)</div>
-            <div className="text-text">{finding.ips.join(", ")}</div>
+            <div className="text-text-dim uppercase mb-1">
+              {isStellar ? "ACCOUNT(S)" : "IP(S)"}
+            </div>
+            <div className="text-text space-y-1">
+              {finding.ips.map((id) => (
+                <div key={id} className="truncate">
+                  <NodeLabel id={id} showCopy={isStellar} />
+                </div>
+              ))}
+            </div>
           </div>
           <div>
             <div className="text-text-dim uppercase mb-1">Observed</div>
@@ -182,20 +196,71 @@ export function DetailsPanelFull({
         <div className="font-mono text-xs text-text-dim uppercase mb-4">
           GENERATED FROM THE EVIDENCE*
         </div>
-        <div className="space-y-1 font-mono text-xs text-text">
-          {finding.evidence.slice(0, 8).map((e, idx) => (
-            <div
-              key={idx}
-              className="grid grid-cols-5 gap-2 py-2 border-b border-hairline"
-            >
-              <div>{formatClock(e.time)}</div>
-              <div>{e.src}</div>
-              <div>{e.dst}</div>
-              <div>{e.port}</div>
-              <div className="capitalize">{e.status}</div>
-            </div>
-          ))}
-        </div>
+        {isStellar ? (
+          <table className="w-full font-mono text-xs text-text">
+            <thead>
+              <tr className="border-b border-hairline text-text-dim text-left">
+                <th className="pb-2">TIME</th>
+                <th className="pb-2">FROM</th>
+                <th className="pb-2">TO</th>
+                <th className="pb-2">ACTION</th>
+                <th className="pb-2">AMOUNT</th>
+                <th className="pb-2">STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {finding.evidence.slice(0, 8).map((e, idx) => (
+                <tr key={idx} className="border-b border-hairline">
+                  <td className="py-2">
+                    {e.txHash ? (
+                      <a
+                        href={`${stellarNetwork === "mainnet" ? "https://horizon.stellar.org/transactions" : "https://horizon-testnet.stellar.org/transactions"}/${e.txHash}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 hover:text-accent transition-colors"
+                      >
+                        {formatClockSeconds(e.time)}
+                        <ExternalLink size={10} />
+                      </a>
+                    ) : (
+                      formatClockSeconds(e.time)
+                    )}
+                  </td>
+                  <td className="py-2"><NodeLabel id={e.src} /></td>
+                  <td className="py-2"><NodeLabel id={e.dst} /></td>
+                  <td className="py-2 text-text-dim">{e.action ?? "—"}</td>
+                  <td className="py-2">
+                    {e.amount ? `${e.amount} ${e.asset ?? ""}`.trim() : "—"}
+                  </td>
+                  <td className="py-2 text-text-dim">{e.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <table className="w-full font-mono text-xs text-text">
+            <thead>
+              <tr className="border-b border-hairline text-text-dim text-left">
+                <th className="pb-2">TIME</th>
+                <th className="pb-2">SOURCE</th>
+                <th className="pb-2">DESTINATION</th>
+                <th className="pb-2">PORT</th>
+                <th className="pb-2">STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {finding.evidence.slice(0, 8).map((e, idx) => (
+                <tr key={idx} className="border-b border-hairline">
+                  <td className="py-2">{formatClockSeconds(e.time)}</td>
+                  <td className="py-2"><NodeLabel id={e.src} /></td>
+                  <td className="py-2"><NodeLabel id={e.dst} /></td>
+                  <td className="py-2">{e.port ?? "—"}</td>
+                  <td className="py-2 text-text-dim">{e.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
         <div className="text-xs text-text-dim mt-3">
           {finding.evidenceTotal} rows in total
         </div>
@@ -230,7 +295,9 @@ export function DetailsPanelFull({
 
       {/* Footnote */}
       <div className="flex-shrink-0 px-6 py-4 font-mono text-xs text-text-dim text-center border-t border-hairline">
-        Findings are indicators, not confirmed attacks.
+        {isStellar
+          ? "Findings are indicators, not confirmed wrongdoing. On-chain activity is public data."
+          : "Findings are indicators, not confirmed attacks."}
       </div>
     </div>
   );

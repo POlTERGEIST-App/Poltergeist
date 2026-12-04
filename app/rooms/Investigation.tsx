@@ -105,6 +105,7 @@ export function Investigation() {
               severityFilter={severityFilter}
               ruleFilter={ruleFilter}
               showAll={showAll}
+              isStellar={result.source?.kind === "stellar"}
             />
           )}
         </div>
@@ -119,6 +120,8 @@ export function Investigation() {
             finding={selectedFinding}
             allFindings={result.findings}
             onSelectFinding={selectFinding}
+            isStellar={result.source?.kind === "stellar"}
+            stellarNetwork={result.source?.kind === "stellar" ? result.source.network : undefined}
           />
         </div>
 
@@ -156,6 +159,8 @@ export function Investigation() {
             finding={selectedFinding}
             allFindings={result.findings}
             onSelectFinding={selectFinding}
+            isStellar={result.source?.kind === "stellar"}
+            stellarNetwork={result.source?.kind === "stellar" ? result.source.network : undefined}
           />
         </div>
 

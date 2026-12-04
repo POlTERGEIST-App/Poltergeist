@@ -1,5 +1,6 @@
 import { Finding, GraphEdge } from "@/contract";
 import { useState } from "react";
+import { formatAddress } from "@/format";
 
 interface SimpleGraphProps {
   findings: Finding[];
@@ -37,7 +38,7 @@ export function SimpleGraph({
                 : "border-hairline text-text-dim hover:text-text"
             }`}
           >
-            <div className="font-mono text-xs">{finding.ips.join(", ")}</div>
+            <div className="font-mono text-xs">{finding.ips.map((ip) => formatAddress(ip)).join(", ")}</div>
             <div className="text-sm">{finding.reason}</div>
           </button>
         ))}

@@ -95,12 +95,16 @@ export function Dashboard() {
           findings={findingsBySeverity}
           selectedFindingId={selectedFindingId}
           onSelectFinding={selectFinding}
+          isStellar={result.source?.kind === "stellar"}
+          stellarNetwork={result.source?.kind === "stellar" ? result.source.network : undefined}
         />
 
         {/* Footer note */}
         <div className="mx-auto max-w-7xl px-6 py-10">
           <p className="font-mono text-xs text-text-dim">
-            Findings are indicators, not confirmed attacks.
+            {result.source?.kind === "stellar"
+              ? "Findings are indicators, not confirmed wrongdoing. On-chain activity is public data."
+              : "Findings are indicators, not confirmed attacks."}
           </p>
         </div>
       </div>
