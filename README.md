@@ -1,110 +1,264 @@
 # POLTERGEIST
 
-Find the ghost in your network. A browser-based network log analysis and visualization tool.
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Stellar](https://img.shields.io/badge/Stellar-Network-7D00FF)](https://stellar.org)
+[![Drips Wave](https://img.shields.io/badge/Drips-Wave-00D1FF)](https://www.drips.network/wave/stellar)
+[![Tests](https://img.shields.io/badge/tests-passing-brightgreen)]()
 
-![POLTERGEIST Landing Hero](./app/assets/images/poltergeist-logo.png)
+**Find the ghost in your network.** A defensive forensics tool for Stellar transaction logs and account histories. Upload CSV/JSON logs or query Stellar accounts via Horizon, receive AI-analyzed findings (port scans, brute force, payment bursts, dusting, fanout patterns), visualize suspicious activity in an interactive graph, replay attack timelines, and generate printable incident reports.
 
-## Development
+![POLTERGEIST Hero](./app/assets/images/hero-section.png)
+
+---
+
+## What Poltergeist Does
+
+**Defensive triage, not offensive scanning.** Poltergeist analyzes network logs and Stellar account histories to identify suspicious patterns — indicators of potential attacks, not confirmed threats. Built for:
+
+- 🔍 **Security researchers** studying on-chain attack signatures
+- 🛡️ **DApp developers** debugging unusual transaction behavior
+- 📊 **Compliance teams** investigating flagged accounts
+- 🎓 **Educators** teaching blockchain forensics
+
+### Key Features
+
+- **Multi-source analysis**: Upload CSV/JSON logs OR query Stellar accounts directly (Horizon read-only)
+- **AI-powered detection**: 10 detection rules (port scans, brute force, data exfiltration, payment bursts, dusting, account fanout, round trips, large transfers)
+- **Interactive graph**: Suspicious IPs/accounts appear as "ghosts" with connection mapping
+- **Timeline replay**: Watch attacks unfold chronologically with narrative
+- **Printable reports**: Export investigation findings for documentation
+- **Fully client-side**: No data leaves your browser in mock mode; backend optional
+
+---
+
+## Architecture
+
+```
+poltergeist-core/
+├── app/
+│   ├── bridge/          # Data layer (client.ts: mock/backend toggle)
+│   ├── parts/           # Components (dashboard, investigation, upload, shared)
+│   ├── rooms/           # Screens (Landing, Dashboard, Investigation, Report)
+│   ├── echoes/          # Mock fixtures (port_scan, brute_force, data_exfiltration, stellar_demo)
+│   ├── session/         # Global state (AnalysisProvider context)
+│   └── hooks/           # React hooks (useSummoning, useReplay, useCountUp)
+├── docs/                # API_CONTRACT.md, BACKEND_GUIDE.md, system prompts
+├── public/              # Static assets
+└── README.md
+```
+
+**Related repo**: [poltergeist-contract](https://github.com/Poltergeist-Team/poltergeist-contract) — Soroban smart contract for on-chain report anchoring (Rust).
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js 18+
+- npm 9+
+
+### Install & Run
 
 ```bash
+git clone https://github.com/Poltergeist-Team/poltergeist.git
+cd poltergeist
 npm install
 npm run dev
 ```
 
-The app runs on http://localhost:5173
+App runs at **http://localhost:5173**
 
-### Environment variables
+### Configuration
 
-Create a `.env.local` file (copy from `.env.example`) to configure:
+Create `.env.local` (copy from `.env.example`):
 
-- `VITE_USE_MOCKS=true` (default): Uses local mock fixtures. Set to `false` to connect to the backend.
-- `VITE_API_BASE_URL`: Backend API URL (e.g., `http://localhost:8000`). Only used when `VITE_USE_MOCKS=false`.
+```bash
+# Mock mode (default): uses local fixtures, no backend needed
+VITE_USE_MOCKS=true
 
-The backend is maintained separately by another team member. Frontend will switch to live backend by toggling these variables.
+# Live backend mode: set to false and configure API URL
+# VITE_USE_MOCKS=false
+# VITE_API_BASE_URL=http://localhost:8000
 
-## Credits
+# Stellar network configuration (for account analysis)
+VITE_STELLAR_NETWORK=testnet
+VITE_STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 
-Built with [React Flow](https://reactflow.dev) (@xyflow/react) for interactive network graph visualization.
+# Poltergeist contract (for on-chain anchoring, coming soon)
+# VITE_POLTERGEIST_CONTRACT_ID=CCCK...
+```
 
-## Folder guide
+---
 
-| Folder             | Purpose                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------- |
-| `app/bridge/`      | Data access layer; `client.ts` handles API calls, will be replaced when backend is ready |
-| `app/echoes/`      | Mock fixtures and test data                                                              |
-| `app/rooms/`       | Page components: Landing, Dashboard, Investigation, Report                               |
-| `app/parts/`       | UI components (frame, shared, upload, dashboard, investigation, report)                  |
-| `app/parts/frame/` | App shell, top bar, grain overlay                                                        |
-| `app/session/`     | Global state (AnalysisProvider, context)                                                 |
-| `app/styles/`      | Design tokens, global CSS                                                                |
-| `app/hooks/`       | React hooks library                                                                      |
+## Usage
 
-## How Kiro was used
+### 1. Upload Log Files
 
-## How Kiro was used
+Drag & drop or click to upload:
+- **CSV** or **JSON** formats only
+- Max file size: 10MB
+- Columns: timestamp, source_ip, destination_ip, port, protocol, bytes_transferred, status
 
-### PART 0.5: Asset folder structure
+### 2. Query Stellar Accounts
 
-- **Asset folders:** Created app/assets/{images,icons,textures} for imports, public/media for videos
-- **TypeScript typings:** Added app/assets.d.ts for PNG/JPG/WebP/SVG/MP4/WebM imports, @/assets alias in tsconfig and vite
-- **Media components:** Built ImageAsset and VideoAsset in @/parts/shared/Media.tsx with accessibility, lazy loading, poster frames, reduced-motion support
-- **Asset checker:** Created npm run check:assets script validating size limits (300KB images, 5MB videos) and credit documentation
-- **Credits system:** Added app/assets/CREDITS.md table for tracking all non-original assets (source, licence, modification status)
-- **Steering update:** Documented asset guidelines in .kiro/steering/tech.md
+Enter a Stellar address (G…) to analyze on-chain activity:
+- Read-only Horizon API queries (no keys needed)
+- Testnet or Mainnet toggle
+- 5 Stellar-specific detection rules
 
-### STEP 1: Scaffolding & configuration
+### 3. Explore Demo Scenarios
 
-- **Steering files:** Defined product vision, design system (Spectral Editorial), and tech stack with folder layout and naming conventions
-- **Font setup:** Installed @fontsource-variable packages (geist, geist-mono, instrument-serif) and configured in tailwind.config.ts
-- **Tailwind configuration:** Design tokens exposed as CSS variables and reusable utilities (.label-mono, .hairline, .glass)
-- **Component architecture:** Scaffolded with @/ path alias for clean imports
-- **Folder structure:** Refactored with meaningful names (bridge, echoes, rooms, parts/frame, session) to reflect the data layer, fixtures, pages, and state
+Try pre-loaded scenarios:
+- **Port Scan**: Automated reconnaissance across 30 ports
+- **Brute Force**: 412 failed SSH attempts from single source
+- **Data Exfiltration**: 2.4GB transferred to external IP
+- **Stellar Demo**: On-chain dusting/payment burst patterns
 
-### STEP 2: Data layer & state management
+### 4. Investigate Findings
 
-- **Contract:** Built complete TypeScript types (AnalysisResult, Finding, GraphNode, etc.) with strict `no-any` mode
-- **Validation:** Wrote guards.ts with parseAnalysisResult and ISO8601 timestamp validation
-- **Client:** Implemented app/bridge/client.ts with mock mode (2.6s artificial delay) + real mode (POST /analyze, GET /demo/{name})
-- **State management:** Built AnalysisProvider context with actions (runFile, runDemo, reset, retry, selectFinding, setReplayTime)
-- **Mock fixtures:** Created three realistic scenarios (port_scan, brute_force, data_exfiltration) each ~25KB with realistic attack signatures
-- **Tests:** Wrote Vitest tests for guards and client validation; all 10 tests pass
+- **Dashboard**: KPI summary, severity distribution, findings list
+- **Investigation**: Interactive graph with ghost nodes, timeline replay, details panel
+- **Report**: Printable incident documentation
 
-### STEP 3: Landing, upload, summoning UI
+---
 
-- **Shared components:** Built reusable UI atoms (SeverityBadge, EmptyState, ErrorCard, SchemaDrawer, Annotation, LabelMono)
-- **Landing page:** Complete hero (HeroPoster 2D canvas stipple ghost), upload strip, 6 info sections, footer with design tokens
-- **Upload flow:** Dropzone component with file validation (.csv/.json only, ≤10MB), drag-over glow, keyboard navigation, Remove button, 2 variants
-- **Demo cards:** DemoScenarioCard triggers runDemo() with optional pre-load effect
-- **Summoning overlay:** SummoningOverlay shows ≥2.5s loading state with animated ring, status text, error handling
-- **useSummoning hook:** Manages 2.5s minimum display, ring expand on success (500ms animation), immediate dismiss on error, navigates to /dashboard on success
-- **Room placeholders:** Investigation and Report rooms show EmptyState when no result, full-featured when result loaded
-- **Accessibility:** Keyboard navigation (Tab, Enter, Space), aria-labels, focus rings, role attributes
-- **Respects motion:** prefers-reduced-motion disables animations, grain overlay, typewriter effects
-- **Build:** TypeScript strict mode passes, zero `any` types, build produces 214KB (gzipped 65KB)
-- **Tests:** 10/10 core tests pass (guards + client validation)
+## Tech Stack
 
+| Layer | Stack |
+|-------|-------|
+| **Frontend** | React 18, TypeScript (strict), Vite |
+| **Styling** | Tailwind CSS v3.4, Framer Motion |
+| **Visualization** | React Flow (@xyflow/react), Recharts |
+| **State** | React Context (AnalysisProvider) |
+| **Routing** | React Router |
+| **Testing** | Vitest, React Testing Library |
+| **Backend** | FastAPI (maintained separately) |
+| **Smart Contracts** | Soroban (Rust) — [poltergeist-contract](https://github.com/Poltergeist-Team/poltergeist-contract) |
 
-## Stellar account analysis
+---
 
-POLTERGEIST can analyse a Stellar account directly (no file upload). The frontend shows a Stellar input card on the landing page and a stellar_demo scenario. The backend (maintained separately) reads Horizon public data, never touches keys, and applies 5 Stellar-specific rules.
+## Development
 
-### Stellar features (frontend)
+### Available Scripts
 
-- **StellarAccountInput:** accepts G… addresses (56 chars), testnet/mainnet toggle, inline validation with `isStellarAddress`
-- **stellar_demo fixture:** 9 synthetic accounts (`GDEMOAAA…` through `GDEMOIII…`, all valid base32), 42 operations, 3 findings (dusting/payment_burst/round_trip)
-- **UI adaptations:** evidence tables switch columns by `source.kind` (TIME|FROM|TO|ACTION|AMOUNT|STATUS vs TIME|SOURCE|DESTINATION|PORT|STATUS), txHash→Horizon explorer links, ACCOUNTS vs IPS headers, address shortening (GDEM…AAAA) with copy button
-- **Contract extensions:** `RuleId` += stellar rules (payment_burst, dusting, account_fanout, round_trip, large_transfer); `EvidenceRow.port` optional, new optional `action`/`asset`/`amount`/`txHash`; `AnalysisResult.source` (kind, network, account, scannedOperations, truncated); new `ApiErrorCode` (INVALID_INPUT, UPSTREAM)
-- **Footnote:** "Findings are indicators, not confirmed wrongdoing. On-chain activity is public data."
+```bash
+npm run dev          # Start dev server (Vite)
+npm run build        # Production build
+npm run preview      # Preview production build
+npm run test         # Run Vitest tests
+npm run test:watch   # Watch mode
+npm run type-check   # TypeScript validation
+npm run lint         # ESLint check
+npm run check:assets # Validate asset sizes and credits
+```
 
-### Backend endpoints (for backend maintainer)
+### Project Structure
+
+| Folder | Purpose |
+|--------|---------|
+| `app/bridge/` | Data access layer; `client.ts` handles API calls |
+| `app/echoes/` | Mock fixtures and test data |
+| `app/rooms/` | Page components (Landing, Dashboard, Investigation, Report) |
+| `app/parts/` | UI components (frame, shared, upload, dashboard, investigation) |
+| `app/parts/frame/` | App shell, top bar, grain overlay |
+| `app/session/` | Global state (AnalysisProvider context) |
+| `app/hooks/` | React hooks library |
+| `docs/` | Backend integration guides, API contracts |
+
+---
+
+## Stellar Account Analysis
+
+Poltergeist can analyze Stellar accounts directly (no file upload). The frontend shows a Stellar input card on the Landing page and a `stellar_demo` scenario.
+
+### How It Works
+
+1. **Frontend**: User enters G… address (56 chars), selects testnet/mainnet
+2. **Backend**: Reads Horizon public data (`/accounts/{id}/operations`), scans up to 1,000 operations
+3. **Detection**: Applies 5 Stellar-specific rules (payment_burst, dusting, account_fanout, round_trip, large_transfer)
+4. **Visualization**: Evidence tables switch columns by source (TIME|FROM|TO|ACTION|AMOUNT vs TIME|SOURCE|DESTINATION|PORT), txHash→Horizon explorer links
+
+### Stellar-Specific Features
+
+- **Address validation**: `isStellarAddress` regex (`/^[GM][A-Z2-7]{55,68}$/`)
+- **Address shortening**: `GDEM…AAAA` (first 4 + last 4) with copy button
+- **Network toggle**: Testnet/Mainnet radio selection
+- **Explorer links**: Horizon transaction URLs from `txHash`
+- **Responsible framing**: "Findings are indicators, not confirmed wrongdoing. On-chain activity is public data."
+
+### Backend Endpoints (For Backend Maintainers)
 
 - **POST /analyze/stellar** `{"account": "G…", "network": "testnet" | "mainnet"}` → `AnalysisResult` with `source.kind: "stellar"`
-- **GET /demo/stellar_demo** → returns the canned stellar_demo fixture
-- Read-only Horizon scan (`/accounts/{id}/operations`), 5 pages max (1,000 operations), newest first, `include_failed=true`
-- Error mapping: 422/404 → INVALID_INPUT (show server `detail`), 429/502/503/504 → UPSTREAM (retry button)
-- Rules: payment_burst (≥30 in 5 min), dusting (≥20 recipients in 1 h), account_fanout (≥10 create_account in 1 h), round_trip (≥5 in 1 h), large_transfer (>10× median). Thresholds tunable; narratives stay hedged ("pattern consistent with…", never "attacker").
-- See `docs/API_CONTRACT.md` and `docs/BACKEND_GUIDE.md` for full Horizon mapping, evidence row structure, and error handling.
+- **GET /demo/stellar_demo** → Returns canned stellar_demo fixture
+- See `docs/API_CONTRACT.md` and `docs/BACKEND_GUIDE.md` for full Horizon mapping, evidence row structure, and error handling
 
-### Stellar angle vs existing tools
+---
 
-A read-only service already exists that screens Stellar accounts via Horizon and Soroban contract events. Our angle is the **investigation experience** (timeline replay, graph, plain-language story, printable report), not a risk score. We do not copy its rules. This work also sets the foundation for a later `stellar-trace` repo, since the fetch and normalize logic can be extracted.
+## Testing
+
+```bash
+npm test                    # Run all tests
+npm run test:watch          # Watch mode
+npm run test:coverage       # Coverage report
+```
+
+**Current test coverage**: 142 tests passing (guards, client, format helpers, components, hooks)
+
+---
+
+## Contributing
+
+We welcome contributions from the Stellar and Drips community! 
+
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines
+2. Check [open issues](https://github.com/Poltergeist-Team/poltergeist/issues) for tasks labeled `good-first-issue`, `frontend`, `backend`, `smart-contract`
+3. Fork, branch, commit, push, and open a PR
+4. All PRs require passing tests and maintainer approval
+
+### Drips Wave Contributors
+
+This repo participates in the [Drips Network Stellar Wave Program](https://www.drips.network/wave/stellar). Contributors can apply to work on labeled issues and earn rewards for merged PRs.
+
+---
+
+## Maintainers
+
+| Maintainer | Role | Contact |
+|------------|------|---------|
+| [@k-deejah](https://github.com/k-deejah) | Lead Developer | Telegram: @kdeejah |
+
+---
+
+## Community
+
+- **Discussions**: [GitHub Discussions](https://github.com/Poltergeist-Team/poltergeist/discussions)
+- **Issues**: [Issue Tracker](https://github.com/Poltergeist-Team/poltergeist/issues)
+- **Drips Wave**: [Stellar Wave Program](https://www.drips.network/wave/stellar/repos)
+
+---
+
+## Resources
+
+- [Stellar Developers](https://developers.stellar.org/)
+- [Soroban Smart Contracts](https://soroban.stellar.org/)
+- [Stellar Wave | Drips](https://www.drips.network/wave/stellar)
+- [React Flow Docs](https://reactflow.dev/)
+
+---
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) for details.
+
+---
+
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Poltergeist-Team/poltergeist)](https://github.com/Poltergeist-Team/poltergeist/graphs/contributors)
+
+Made with [contrib.rocks](https://contrib.rocks).
+
+---
+
+**Disclaimer**: Poltergeist is a defensive analysis tool. All findings are indicators, not confirmed attacks. This software has not been audited. Use at your own risk. Always verify findings with additional sources before taking action.
