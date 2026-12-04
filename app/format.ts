@@ -80,6 +80,29 @@ export function formatRange(isoStart: string, isoEnd: string): string {
   return `${start} – ${end} UTC`;
 }
 
+// ── Stellar address helpers ──────────────────────────────────────────────────
+
+/**
+ * Returns true if the string looks like a Stellar address.
+ * Shape-only check (no checksum): starts with G or M, 56-69 base32 chars.
+ */
+export function isStellarAddress(s: string): boolean {
+  return /^[GM][A-Z2-7]{55,68}$/.test(s);
+}
+
+/**
+ * Shorten a Stellar address to "GABC…WXYZ" (first 4 + last 4).
+ * Falls through for non-Stellar strings (IPs, etc.).
+ */
+export function formatAddress(s: string): string {
+  if (isStellarAddress(s) && s.length >= 8) {
+    return `${s.slice(0, 4)}…${s.slice(-4)}`;
+  }
+  return s;
+}
+
+// ── Quoted text ──────────────────────────────────────────────────────────────
+
 /**
  * Convert straight quotes to curly quotes
  * @param text Text with straight quotes

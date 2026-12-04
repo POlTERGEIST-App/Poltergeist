@@ -1,16 +1,36 @@
 export type Severity = 'high' | 'medium' | 'low'
 
-export type RuleId = 'port_scan' | 'brute_force' | 'data_exfiltration' | 'connection_burst' | 'unusual_hour'
+export type RuleId =
+  | 'port_scan'
+  | 'brute_force'
+  | 'data_exfiltration'
+  | 'connection_burst'
+  | 'unusual_hour'
+  | 'payment_burst'
+  | 'dusting'
+  | 'account_fanout'
+  | 'round_trip'
+  | 'large_transfer'
 
-export type ScenarioName = 'brute_force' | 'port_scan' | 'data_exfiltration'
+export type ScenarioName =
+  | 'brute_force'
+  | 'port_scan'
+  | 'data_exfiltration'
+  | 'stellar_account'
+  | 'stellar_demo'
 
 export interface EvidenceRow {
   time: string
   src: string
   dst: string
-  port: number
+  port?: number          // optional — absent for Stellar evidence
   status: 'ok' | 'failed' | 'blocked'
   bytes?: number
+  // Stellar-specific optional fields
+  action?: string        // e.g. "payment", "create_account", "path_payment"
+  asset?: string         // e.g. "XLM", "USDC:GA..."
+  amount?: string        // string to avoid float precision issues
+  txHash?: string        // Stellar transaction hash for explorer links
 }
 
 export interface Finding {
@@ -21,10 +41,10 @@ export interface Finding {
   observed: number
   threshold: number
   timeRange: [string, string] // ISO 8601 UTC
-  reason: string // one-line "why flagged"
-  narrative: string // plain-language story
-  evidence: EvidenceRow[] // first N rows only
-  evidenceTotal: number // total matching rows
+  reason: string              // one-line "why flagged"
+  narrative: string           // plain-language story
+  evidence: EvidenceRow[]     // first N rows only
+  evidenceTotal: number       // total matching rows
 }
 
 export interface GraphNode {
@@ -63,6 +83,21 @@ export interface AnalysisSummary {
   endTime: string
 }
 
+/** Present when the result came from a Stellar account scan rather than a log file. */
+export interface StellarSource {
+  kind: 'stellar'
+  network?: 'testnet' | 'mainnet'
+  account?: string
+  scannedOperations?: number
+  truncated?: boolean
+}
+
+export interface LogSource {
+  kind: 'log'
+}
+
+export type AnalysisSource = StellarSource | LogSource
+
 export interface AnalysisResult {
   scenario: ScenarioName | 'upload'
   fileName?: string
@@ -72,9 +107,18 @@ export interface AnalysisResult {
   graph: { nodes: GraphNode[]; edges: GraphEdge[] }
   timeline: TimelineEvent[]
   activity: ActivityBucket[]
+  /** Absent means log source (backward compatible). */
+  source?: AnalysisSource
 }
 
-export type ApiErrorCode = 'NETWORK' | 'TIMEOUT' | 'INVALID_FILE' | 'SERVER' | 'INVALID_RESPONSE'
+export type ApiErrorCode =
+  | 'NETWORK'
+  | 'TIMEOUT'
+  | 'INVALID_FILE'
+  | 'SERVER'
+  | 'INVALID_RESPONSE'
+  | 'INVALID_INPUT'
+  | 'UPSTREAM'
 
 export class ApiError extends Error {
   code: ApiErrorCode

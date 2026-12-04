@@ -46,6 +46,7 @@ export function Dashboard() {
           totalEvents={summary.totalEvents}
           startTime={summary.startTime}
           endTime={summary.endTime}
+          result={result}
         />
 
         {/* KPI Row */}
@@ -56,6 +57,7 @@ export function Dashboard() {
               flaggedEvents={summary.flaggedEvents}
               highSeverity={highSeverityCount}
               uniqueIps={summary.uniqueIps}
+              isStellar={result.source?.kind === "stellar"}
             />
           </div>
         </div>

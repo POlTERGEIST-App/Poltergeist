@@ -13,7 +13,7 @@ import {
   Severity,
   Finding,
 } from "@/contract";
-import { analyzeFile, loadDemo } from "@/bridge/client";
+import { analyzeFile, loadDemo, analyzeStellarAccount } from "@/bridge/client";
 import { parseAnalysisResult } from "@/bridge/guards";
 
 type Status = "idle" | "loading" | "ready" | "error";
@@ -35,6 +35,7 @@ interface AnalysisContextType {
 
   runFile: (file: File) => void;
   runDemo: (name: ScenarioName) => void;
+  runStellar: (account: string, network?: "testnet" | "mainnet") => void;
   reset: () => void;
   cancel: () => void;
   selectFinding: (id: string | null) => void;
@@ -60,9 +61,11 @@ export const AnalysisContext = createContext<AnalysisContextType | undefined>(
 );
 
 interface LastRequest {
-  type: "file" | "demo";
+  type: "file" | "demo" | "stellar";
   file?: File;
   scenarioName?: ScenarioName;
+  stellarAccount?: string;
+  stellarNetwork?: "testnet" | "mainnet";
 }
 
 interface AnalysisProviderProps {
@@ -103,8 +106,13 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
   const lastRequestRef = useRef<LastRequest | null>(null);
 
   const run = useCallback(
-    async (type: "file" | "demo", file?: File, name?: ScenarioName) => {
-      // Cancel any in-flight request
+    async (
+      type: "file" | "demo" | "stellar",
+      file?: File,
+      name?: ScenarioName,
+      stellarAccount?: string,
+      stellarNetwork?: "testnet" | "mainnet",
+    ) => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -115,7 +123,7 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
       setReplayTime(null);
       setReplay({ status: "off", speed: 1, follow: true });
 
-      lastRequestRef.current = { type, file, scenarioName: name };
+      lastRequestRef.current = { type, file, scenarioName: name, stellarAccount, stellarNetwork };
 
       try {
         let res: AnalysisResult;
@@ -124,6 +132,12 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
           res = await analyzeFile(file, abortControllerRef.current.signal);
         } else if (type === "demo" && name) {
           res = await loadDemo(name, abortControllerRef.current.signal);
+        } else if (type === "stellar" && stellarAccount) {
+          res = await analyzeStellarAccount(
+            stellarAccount,
+            stellarNetwork ?? "testnet",
+            abortControllerRef.current.signal,
+          );
         } else {
           throw new Error("Invalid request");
         }
@@ -170,16 +184,11 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
     [],
   );
 
-  const runFile = useCallback(
-    (file: File) => {
-      run("file", file);
-    },
-    [run],
-  );
-
-  const runDemo = useCallback(
-    (name: ScenarioName) => {
-      run("demo", undefined, name);
+  const runFile = useCallback((file: File) => { run("file", file); }, [run]);
+  const runDemo = useCallback((name: ScenarioName) => { run("demo", undefined, name); }, [run]);
+  const runStellar = useCallback(
+    (account: string, network: "testnet" | "mainnet" = "testnet") => {
+      run("stellar", undefined, undefined, account, network);
     },
     [run],
   );
@@ -207,14 +216,12 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
 
   const retry = useCallback(() => {
     if (lastRequestRef.current) {
-      const { type, file, scenarioName } = lastRequestRef.current;
-      if (type === "file" && file) {
-        runFile(file);
-      } else if (type === "demo" && scenarioName) {
-        runDemo(scenarioName);
-      }
+      const { type, file, scenarioName, stellarAccount, stellarNetwork } = lastRequestRef.current;
+      if (type === "file" && file) runFile(file);
+      else if (type === "demo" && scenarioName) runDemo(scenarioName);
+      else if (type === "stellar" && stellarAccount) runStellar(stellarAccount, stellarNetwork);
     }
-  }, [runFile, runDemo]);
+  }, [runFile, runDemo, runStellar]);
 
   // Cancel on unmount
   useEffect(() => {
@@ -317,6 +324,7 @@ export function AnalysisProvider({ children }: AnalysisProviderProps) {
     replay,
     runFile,
     runDemo,
+    runStellar,
     reset,
     cancel,
     selectFinding: setSelectedFindingId,

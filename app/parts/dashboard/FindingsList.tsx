@@ -1,8 +1,9 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Finding, Severity } from "@/contract";
+import { Finding, Severity, EvidenceRow } from "@/contract";
 import { SeverityBadge } from "@/parts/shared/SeverityBadge";
 import { LabelMono } from "@/parts/shared/LabelMono";
+import { NodeLabel } from "@/parts/shared/NodeLabel";
 import { RULE_LABELS } from "./ruleLabels";
 import {
   formatRange,
@@ -10,12 +11,111 @@ import {
   formatClockSeconds,
   convertQuotes,
 } from "@/format";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 
 interface FindingsListProps {
   findings: Finding[];
   selectedFindingId: string | null;
   onSelectFinding: (id: string) => void;
+  isStellar?: boolean;
+  stellarNetwork?: "testnet" | "mainnet";
+}
+
+type SeverityFilter = "all" | "high" | "medium" | "low";
+
+const GRID_COLS = "grid-cols-[60px_1fr_1fr_1fr]";
+
+function EvidenceTable({
+  evidence,
+  isStellar,
+  stellarNetwork = "testnet",
+}: {
+  evidence: EvidenceRow[];
+  isStellar: boolean;
+  stellarNetwork?: "testnet" | "mainnet";
+}) {
+  const horizonBase =
+    stellarNetwork === "mainnet"
+      ? "https://horizon.stellar.org/transactions"
+      : "https://horizon-testnet.stellar.org/transactions";
+
+  if (isStellar) {
+    return (
+      <table className="w-full font-mono text-xs">
+        <thead>
+          <tr className="border-b border-hairline">
+            <th className="text-left pb-2 text-text-dim">TIME</th>
+            <th className="text-left pb-2 text-text-dim">FROM</th>
+            <th className="text-left pb-2 text-text-dim">TO</th>
+            <th className="text-left pb-2 text-text-dim">ACTION</th>
+            <th className="text-left pb-2 text-text-dim">AMOUNT</th>
+            <th className="text-left pb-2 text-text-dim">STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {evidence.slice(0, 5).map((row, idx) => (
+            <tr key={idx} className="border-b border-hairline">
+              <td className="py-2 text-text">
+                {row.txHash ? (
+                  <a
+                    href={`${horizonBase}/${row.txHash}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 hover:text-accent transition-colors"
+                  >
+                    {formatClockSeconds(row.time)}
+                    <ExternalLink size={10} />
+                  </a>
+                ) : (
+                  formatClockSeconds(row.time)
+                )}
+              </td>
+              <td className="py-2 text-text"><NodeLabel id={row.src} /></td>
+              <td className="py-2 text-text"><NodeLabel id={row.dst} /></td>
+              <td className="py-2 text-text-dim">{row.action ?? "—"}</td>
+              <td className="py-2 text-text">
+                {row.amount ? `${row.amount} ${row.asset ?? ""}`.trim() : "—"}
+              </td>
+              <td className="py-2 text-text-dim">{row.status}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
+  return (
+    <table className="w-full font-mono text-xs">
+      <thead>
+        <tr className="border-b border-hairline">
+          <th className="text-left pb-2 text-text-dim">TIME</th>
+          <th className="text-left pb-2 text-text-dim">SOURCE</th>
+          <th className="text-left pb-2 text-text-dim">DESTINATION</th>
+          <th className="text-left pb-2 text-text-dim">PORT</th>
+          <th className="text-left pb-2 text-text-dim">STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {evidence.slice(0, 5).map((row, idx) => (
+          <tr key={idx} className="border-b border-hairline">
+            <td className="py-2 text-text">{formatClockSeconds(row.time)}</td>
+            <td className="py-2 text-text"><NodeLabel id={row.src} /></td>
+            <td className="py-2 text-text"><NodeLabel id={row.dst} /></td>
+            <td className="py-2 text-text">{row.port ?? "—"}</td>
+            <td className="py-2 text-text-dim">{row.status}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+interface FindingsListProps {
+  findings: Finding[];
+  selectedFindingId: string | null;
+  onSelectFinding: (id: string) => void;
+  isStellar?: boolean;
+  stellarNetwork?: "testnet" | "mainnet";
 }
 
 type SeverityFilter = "all" | "high" | "medium" | "low";
@@ -26,6 +126,8 @@ export function FindingsList({
   findings,
   selectedFindingId,
   onSelectFinding,
+  isStellar = false,
+  stellarNetwork = "testnet",
 }: FindingsListProps) {
   const navigate = useNavigate();
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
