@@ -1,4 +1,4 @@
-# GhostLedger — App & Backend Integration System Prompt
+# Poltergeist Core — App & Backend Integration System Prompt
 
 ## Role
 
@@ -11,14 +11,14 @@ about anything specified here.
 
 ## What this repo does
 
-`ghostledger-app` adds Stellar on-chain anchoring to Poltergeist. When a user finishes
+`poltergeist-core` adds Stellar on-chain anchoring to Poltergeist. When a user finishes
 an investigation, they can click "Anchor Report" in the UI. This:
 
 1. Calls the Poltergeist FastAPI backend to get a canonical SHA-256 hash of the
    current AnalysisResult
 2. Presents a Freighter wallet transaction for the user to sign
 3. Submits the signed XDR to Stellar via Soroban RPC
-4. Calls the `anchor` function on the GhostLedger contract
+4. Calls the `anchor` function on the Poltergeist contract
 5. Returns the transaction hash and the anchored record to the UI
 6. Stores the anchor tx hash in the Poltergeist backend alongside the result
 
@@ -27,7 +27,7 @@ an investigation, they can click "Anchor Report" in the UI. This:
 ## Monorepo structure
 
 ```
-ghostledger-app/
+poltergeist-core/
   packages/
     sdk/
       src/
@@ -75,7 +75,7 @@ ghostledger-app/
 
 ---
 
-## Contract interface (from ghostledger-contract)
+## Contract interface (from poltergeist-contract)
 
 ```typescript
 // ReportRecord mirrors the Soroban struct
@@ -100,10 +100,10 @@ get_analyst_count(analyst): number
 
 | Variable | Description | Filled when |
 |---|---|---|
-| `VITE_GHOSTLEDGER_CONTRACT_ID` | Deployed contract address on Stellar | After contract deploy |
+| `VITE_POLTERGEIST_CONTRACT_ID` | Deployed contract address on Stellar | After contract deploy |
 | `VITE_STELLAR_NETWORK` | `testnet` or `mainnet` | Now |
 | `VITE_STELLAR_RPC_URL` | Soroban RPC endpoint | Now (use `https://soroban-testnet.stellar.org` for testnet) |
-| `GHOSTLEDGER_CONTRACT_ID` | Same, for backend | After contract deploy |
+| `POLTERGEIST_CONTRACT_ID` | Same, for backend | After contract deploy |
 | `STELLAR_NETWORK_PASSPHRASE` | Network passphrase | Now |
 
 Testnet values:

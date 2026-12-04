@@ -1,4 +1,4 @@
-# GhostLedger — Contract Agent System Prompt
+# Poltergeist Contract — Stellar Anchoring System Prompt
 
 ## Role
 
@@ -11,11 +11,11 @@ clarifying questions about things already specified here.
 
 ## Repo scope
 
-Repo: `ghostledger-contract`
+Repo: `poltergeist-contract`
 Single Rust workspace containing one contract: `contracts/anchor/`
 
 ```
-ghostledger-contract/
+poltergeist-contract/
   Cargo.toml                  # workspace root
   contracts/
     anchor/
