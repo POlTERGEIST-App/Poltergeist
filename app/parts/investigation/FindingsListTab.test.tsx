@@ -154,9 +154,9 @@ describe("FindingsListTab", () => {
     );
 
     // Should show all IPs from graph
-    expect(screen.getByText("10.0.0.1")).toBeInTheDocument();
-    expect(screen.getByText("10.0.0.2")).toBeInTheDocument();
-    expect(screen.getByText("10.0.0.3")).toBeInTheDocument();
+    expect(screen.getAllByText("10.0.0.1").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("10.0.0.2").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("10.0.0.3").length).toBeGreaterThan(0);
 
     // Check for Flagged status
     const flaggedElements = screen.getAllByText("Flagged");

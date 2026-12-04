@@ -163,8 +163,9 @@ describe("DetailsPanelFull", () => {
       />,
     );
 
-    expect(screen.getByText("IP(s)")).toBeInTheDocument();
-    expect(screen.getByText("10.0.0.1, 10.0.0.2")).toBeInTheDocument();
+    expect(screen.getByText("IP(S)")).toBeInTheDocument();
+    expect(screen.getAllByText("10.0.0.1").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("10.0.0.2").length).toBeGreaterThan(0);
 
     expect(screen.getByText("Observed")).toBeInTheDocument();
     expect(screen.getByText("450")).toBeInTheDocument();

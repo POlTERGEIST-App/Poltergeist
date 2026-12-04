@@ -27,6 +27,31 @@ const mockFinding: Finding = {
   evidenceTotal: 1,
 };
 
+const mockStellarFinding: Finding = {
+  id: "finding_sd_001",
+  rule: "dusting",
+  severity: "high",
+  ips: ["GDEMOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"],
+  observed: 22,
+  threshold: 20,
+  timeRange: ["2026-11-26T10:00:00Z", "2026-11-26T10:58:00Z"],
+  reason: "Account sent tiny XLM payments to 22 distinct accounts in under 1 hour",
+  narrative: "This pattern is consistent with a dusting campaign. No certainty of malicious intent can be established.",
+  evidence: [
+    {
+      time: "2026-11-26T10:00:00Z",
+      src: "GDEMOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      dst: "GDEMOBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      status: "ok",
+      action: "payment",
+      asset: "XLM",
+      amount: "0.001",
+      txHash: "aabbcc1100000000000000000000000000000000000000000000000000000001",
+    },
+  ],
+  evidenceTotal: 22,
+};
+
 function Wrapper({ children }: { children: React.ReactNode }) {
   return <BrowserRouter>{children}</BrowserRouter>;
 }
@@ -165,5 +190,64 @@ describe("FindingsList", () => {
     expect(screen.getByText(/WHAT/i)).toBeInTheDocument();
     expect(screen.getByText(/WHICH IPS/i)).toBeInTheDocument();
     expect(screen.getByText(/WHEN/i)).toBeInTheDocument();
+  });
+
+  it("shows log evidence columns (SOURCE/DESTINATION/PORT) by default", () => {
+    render(
+      <FindingsList
+        findings={[mockFinding]}
+        selectedFindingId={null}
+        onSelectFinding={vi.fn()}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    expect(screen.getByText("SOURCE")).toBeInTheDocument();
+    expect(screen.getByText("DESTINATION")).toBeInTheDocument();
+    expect(screen.getByText("PORT")).toBeInTheDocument();
+    expect(screen.getByText("IPS")).toBeInTheDocument();
+    expect(screen.queryByText("ACCOUNTS")).not.toBeInTheDocument();
+    expect(screen.queryByText("ACTION")).not.toBeInTheDocument();
+  });
+
+  it("shows stellar evidence columns (FROM/TO/ACTION/AMOUNT) for stellar results", () => {
+    render(
+      <FindingsList
+        findings={[mockStellarFinding]}
+        selectedFindingId={null}
+        onSelectFinding={vi.fn()}
+        isStellar
+      />,
+      { wrapper: Wrapper },
+    );
+
+    expect(screen.getByText("FROM")).toBeInTheDocument();
+    expect(screen.getByText("TO")).toBeInTheDocument();
+    expect(screen.getByText("ACTION")).toBeInTheDocument();
+    expect(screen.getByText("AMOUNT")).toBeInTheDocument();
+    expect(screen.getByText("ACCOUNTS")).toBeInTheDocument();
+    expect(screen.getByText(/WHICH ACCOUNTS/i)).toBeInTheDocument();
+    expect(screen.queryByText("SOURCE")).not.toBeInTheDocument();
+    expect(screen.queryByText("DESTINATION")).not.toBeInTheDocument();
+  });
+
+  it("links evidence TIME to the Horizon explorer when txHash exists", () => {
+    render(
+      <FindingsList
+        findings={[mockStellarFinding]}
+        selectedFindingId={null}
+        onSelectFinding={vi.fn()}
+        isStellar
+        stellarNetwork="testnet"
+      />,
+      { wrapper: Wrapper },
+    );
+
+    const link = screen.getByRole("link");
+    expect(link.getAttribute("href")).toBe(
+      `https://horizon-testnet.stellar.org/transactions/${mockStellarFinding.evidence[0].txHash}`,
+    );
+    expect(link.getAttribute("rel")).toContain("noopener");
+    expect(link.getAttribute("target")).toBe("_blank");
   });
 });

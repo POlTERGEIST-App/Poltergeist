@@ -68,3 +68,90 @@ describe("parseAnalysisResult", () => {
     expect(() => parseAnalysisResult(invalid)).toThrow();
   });
 });
+
+import stellarDemoFixtureJson from "@/echoes/stellar_demo.json";
+
+const stellarDemoFixture = stellarDemoFixtureJson as unknown as Record<string, unknown>;
+
+function thrownDetail(fn: () => unknown): string {
+  try {
+    fn();
+  } catch (e) {
+    if (e instanceof ApiError) return e.detail ?? e.message;
+    return String(e);
+  }
+  return "";
+}
+
+describe("parseAnalysisResult — Stellar", () => {
+  it("accepts stellar_demo fixture", () => {
+    const result = parseAnalysisResult(stellarDemoFixture);
+    expect(result.scenario).toBe("stellar_demo");
+    if (result.source?.kind !== "stellar") {
+      throw new Error("expected stellar source");
+    }
+    expect(result.source.network).toBe("testnet");
+    expect(result.findings.length).toBeGreaterThan(0);
+  });
+
+  it("accepts stellar rule ids (dusting, payment_burst, round_trip)", () => {
+    const result = parseAnalysisResult(stellarDemoFixture);
+    const rules = result.findings.map((f) => f.rule);
+    expect(rules).toContain("dusting");
+    expect(rules).toContain("payment_burst");
+    expect(rules).toContain("round_trip");
+  });
+
+  it("rejects an unknown rule id", () => {
+    const findings = stellarDemoFixture.findings as Record<string, unknown>[];
+    const invalid = {
+      ...stellarDemoFixture,
+      findings: [{ ...findings[0], rule: "totally_unknown_rule" }],
+    };
+
+    const detail = thrownDetail(() => parseAnalysisResult(invalid));
+    expect(detail).toContain("not a valid RuleId");
+  });
+
+  it("rejects an invalid source.network", () => {
+    const source = stellarDemoFixture.source as Record<string, unknown>;
+    const invalid = {
+      ...stellarDemoFixture,
+      source: { ...source, network: "devnet" },
+    };
+
+    const detail = thrownDetail(() => parseAnalysisResult(invalid));
+    expect(detail).toContain("source.network");
+  });
+
+  it("accepts stellar evidence rows without port", () => {
+    const result = parseAnalysisResult(stellarDemoFixture);
+    for (const finding of result.findings) {
+      for (const row of finding.evidence) {
+        expect(row.port).toBeUndefined();
+        expect(row.action).toBeDefined();
+        expect(row.amount).toBeDefined();
+      }
+    }
+  });
+
+  it("rejects an edge that references a missing node (stellar fixture)", () => {
+    const graph = stellarDemoFixture.graph as {
+      nodes: Record<string, unknown>[];
+      edges: Record<string, unknown>[];
+    };
+    const invalid = {
+      ...stellarDemoFixture,
+      graph: {
+        nodes: graph.nodes,
+        edges: [
+          { ...graph.edges[0], target: "GDEMOZZZZMISSINGMISSINGMISSINGMISSINGMISSINGMISSINGMISSING" },
+        ],
+      },
+    };
+
+    const detail = thrownDetail(() => parseAnalysisResult(invalid));
+    expect(detail).toContain("target must reference an existing node");
+  });
+});
+

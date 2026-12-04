@@ -60,4 +60,20 @@ describe("KpiRow", () => {
     const classes = gridDiv.className;
     expect(classes).toContain("md:divide-x");
   });
+
+  it("should show IPS INVOLVED for log results", () => {
+    render(
+      <KpiRow events={100} flaggedEvents={50} highSeverity={1} uniqueIps={3} isStellar={false} />,
+    );
+    expect(screen.getByText("IPS INVOLVED*")).toBeInTheDocument();
+    expect(screen.queryByText("ACCOUNTS INVOLVED*")).not.toBeInTheDocument();
+  });
+
+  it("should show ACCOUNTS INVOLVED for stellar results", () => {
+    render(
+      <KpiRow events={100} flaggedEvents={50} highSeverity={1} uniqueIps={3} isStellar={true} />,
+    );
+    expect(screen.getByText("ACCOUNTS INVOLVED*")).toBeInTheDocument();
+    expect(screen.queryByText("IPS INVOLVED*")).not.toBeInTheDocument();
+  });
 });

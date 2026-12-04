@@ -111,3 +111,45 @@ $env:ALLOWED_ORIGIN = "http://localhost:5173"
 Once all detection rules are verified against the sample logs, change
 `routers/demo.py` to call `parse_logs` on the matching sample CSV instead
 of returning the static fixture JSON.
+
+
+---
+
+## Stellar endpoints (new)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/analyze/stellar` | Analyse a Stellar account via Horizon → `AnalysisResult` |
+| GET | `/demo/stellar_demo` | Returns the canned Stellar demo fixture |
+
+### `POST /analyze/stellar`
+- Body: `{"account": "G...", "network": "testnet" | "mainnet"}` (network optional, default testnet)
+- Read-only, public blockchain data, no keys anywhere.
+- Horizon source: `GET /accounts/{id}/operations`, paged newest-first, `include_failed=true`, cap at 5 pages (1,000 operations).
+- Address validation server-side (strkey checksum). 422 with friendly `detail` on a bad address; 404 → also `INVALID_INPUT` for the frontend; 429/502/503/504 → `UPSTREAM` (frontend shows a retry button).
+
+**Horizon operation mapping:**
+
+| Horizon operation | Becomes |
+|-------------------|---------|
+| payment | from → to, action `payment`, asset + amount |
+| create_account | funder → account, action `create_account`, XLM starting balance |
+| path_payment_* | from → to, action `path_payment` |
+| failed ops | same, `status: "failed"` |
+| other types (v1) | counted in `scannedOperations`, not graphed |
+
+Time from `created_at`, txHash from the transaction hash. `firstSeen` for nodes/edges = first appearance time (replay works unchanged).
+
+**New rules** (thresholds are defaults to tune):
+
+| Rule | Default | Severity |
+|------|---------|----------|
+| payment_burst | ≥ 30 payments in 5 min | medium |
+| dusting | ≥ 20 distinct recipients in 1 h | high |
+| account_fanout | ≥ 10 create_account in 1 h | high |
+| round_trip | ≥ 5 round trips in 1 h | low |
+| large_transfer | > 10× median and above a minimum | medium |
+
+**Result shape additions:** `EvidenceRow.port` optional; new optional `action`, `asset`, `amount` (string), `txHash`; new optional `AnalysisResult.source` (`kind: "log" | "stellar"`, `network`, `account`, `scannedOperations`, `truncated`); new scenario values `stellar_account`, `stellar_demo`; new RuleIds above. See `docs/API_CONTRACT.md` for the full schema.
+
+Narratives must stay hedged ("pattern consistent with dusting", never "attacker"). Never label a real account as malicious. Cap nodes at ~60, set timeouts and a small cache.

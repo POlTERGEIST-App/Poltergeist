@@ -82,3 +82,61 @@ describe("loadDemo", () => {
     expect(result.findings.length).toBeGreaterThan(0);
   });
 });
+
+import { analyzeStellarAccount, loadDemo } from "@/bridge/client";
+
+const GOOD_ADDRESS =
+  "GDEMOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+
+describe("analyzeStellarAccount (mock mode)", () => {
+  it("rejects a bad address with INVALID_INPUT before any request", async () => {
+    try {
+      await analyzeStellarAccount("not-an-address");
+      expect.fail("Should have thrown");
+    } catch (err) {
+      expect(err).toBeInstanceOf(ApiError);
+      expect((err as ApiError).code).toBe("INVALID_INPUT");
+      expect((err as ApiError).message).toContain("valid Stellar account");
+    }
+  });
+
+  it("rejects an IP-shaped string", async () => {
+    try {
+      await analyzeStellarAccount("10.0.0.5");
+      expect.fail("Should have thrown");
+    } catch (err) {
+      expect((err as ApiError).code).toBe("INVALID_INPUT");
+    }
+  });
+
+  it("accepts a valid address and returns the stellar demo result", async () => {
+    const result = await analyzeStellarAccount(GOOD_ADDRESS, "testnet");
+    expect(result).toBeDefined();
+    if (result.source?.kind !== "stellar") {
+      throw new Error("expected stellar source");
+    }
+    expect(result.source.account).toBe(GOOD_ADDRESS);
+    expect(result.source.network).toBe("testnet");
+    expect(result.findings.length).toBeGreaterThan(0);
+  });
+
+  it("uses the entered account in the returned source", async () => {
+    const other =
+      "GDEMOBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
+    const result = await analyzeStellarAccount(other, "mainnet");
+    if (result.source?.kind !== "stellar") {
+      throw new Error("expected stellar source");
+    }
+    expect(result.source.account).toBe(other);
+    expect(result.source.network).toBe("mainnet");
+  });
+});
+
+describe("loadDemo — stellar", () => {
+  it("loads stellar_demo and returns a valid AnalysisResult", async () => {
+    const result = await loadDemo("stellar_demo");
+    expect(result.scenario).toBe("stellar_demo");
+    expect(result.source?.kind).toBe("stellar");
+    expect(result.findings.length).toBeGreaterThan(0);
+  });
+});
