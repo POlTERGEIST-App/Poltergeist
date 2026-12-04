@@ -7,7 +7,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import demo, analyze
+from routers import demo, analyze, anchor
 
 # ---------------------------------------------------------------------------
 # App
@@ -39,6 +39,7 @@ app.add_middleware(
 
 app.include_router(demo.router)
 app.include_router(analyze.router)
+app.include_router(anchor.router)
 
 
 # ---------------------------------------------------------------------------
