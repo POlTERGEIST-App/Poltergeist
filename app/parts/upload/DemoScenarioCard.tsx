@@ -1,6 +1,6 @@
 import { ScenarioName } from "@/contract";
 import { useAnalysis } from "@/hooks/useAnalysis";
-import { Activity, Radio, Zap } from "lucide-react";
+import { Activity, Orbit, Radio, Zap } from "lucide-react";
 
 interface DemoScenarioCardProps {
   name: ScenarioName;
@@ -24,6 +24,16 @@ const scenarios: Record<
     icon: <Zap className="text-accent" size={20} />,
     title: "Data exfiltration",
     description: "Suspicious data transfer",
+  },
+  stellar_account: {
+    icon: <Orbit className="text-accent" size={20} />,
+    title: "Stellar account",
+    description: "Analyse an on-chain account",
+  },
+  stellar_demo: {
+    icon: <Orbit className="text-accent" size={20} />,
+    title: "Stellar demo",
+    description: "Synthetic on-chain patterns",
   },
 };
 
