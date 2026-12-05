@@ -48,6 +48,10 @@ poltergeist-core/
 
 **Related repo**: [poltergeist-contract](https://github.com/Poltergeist-Team/poltergeist-contract) — Soroban smart contract for on-chain report anchoring (Rust).
 
+**Live Deployment**:
+- Contract (Testnet): [`CA4KQZEIMYEUXLSA25C27KX7ROVZKK5BSWXY6UYFJ7KQOFQKBC7MBK6R`](https://stellar.expert/explorer/testnet/contract/CA4KQZEIMYEUXLSA25C27KX7ROVZKK5BSWXY6UYFJ7KQOFQKBC7MBK6R)
+- Frontend: Coming soon (Vercel)
+
 ---
 
 ## Quick Start
